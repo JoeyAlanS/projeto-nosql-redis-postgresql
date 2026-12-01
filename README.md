@@ -28,7 +28,7 @@ A central possui 1.000 estados, não um milhão. O milhão permanece no históri
 
 O [diagnóstico de desempenho](docs/DIAGNOSTICO_DESEMPENHO.md) identifica o custo de Lua, dos filtros e do cliente Python. A aplicação usa `hiredis`, seleciona somente os IDs necessários e mostra as fases do tempo no console. Reproduza com `make diagnostico`. Esses ensaios usam a base principal de 1M; os ensaios anteriores de 1M/5M continuam identificados pela revisão medida.
 
-O histórico agora pode usar um sorted set com registros completos; o resumo usa agregados diários mantidos pelo CRUD. Ative com `make otimizar-redis` após `make up`. A dashboard permite escolher original ou otimizado e mostra os novos ensaios em **http://localhost:8000/#optimization**.
+O histórico agora pode usar um sorted set com registros completos; o resumo usa agregados diários mantidos pelo CRUD. Ative com `make otimizar-redis` após `make up`. **Revisão de 01/12/2026:** layout v2 dos agregados, pools de conexão nos dois bancos e benchmark abrangente (`make benchmark-completo`); após atualizar, rode `make up` e `make otimizar-redis` novamente. Análise completa em [docs/ANALISE_REDIS_VS_SQL.md](docs/ANALISE_REDIS_VS_SQL.md). A dashboard permite escolher original ou otimizado e mostra os novos ensaios em **http://localhost:8000/#optimization**.
 
 Consulte o [guia de otimização, comandos e limites](docs/OTIMIZACAO_REDIS.md) e os [novos resultados medidos](docs/RESULTADOS_OTIMIZACAO.md). Os documentos e PDFs revisados em 18/11 descrevem a versão anterior; esta atualização é seu complemento técnico, com medições separadas. O experimento também inclui PostgreSQL pré-agregado e uma prova RedisTimeSeries de 10 mil registros.
 

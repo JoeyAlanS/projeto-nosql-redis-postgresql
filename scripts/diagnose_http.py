@@ -18,6 +18,8 @@ def main():
         'ID_query':'/api/query?source={source}&operation=point&reading_id=500001',
         'historico_200':'/api/query?source={source}&operation=history&sensor_id=501&limit=200&redis_mode=optimized',
         'resumo_10000':'/api/query?source={source}&operation=summary&start=1793491200&end=1793493900&redis_mode=optimized',
+        'resumo_total':'/api/query?source={source}&operation=summary&redis_mode=optimized',
+        'resumo_local':'/api/query?source={source}&operation=summary&location=Laborat%C3%B3rio&redis_mode=optimized',
     }
     samples=[]
     for name,path in cases.items():

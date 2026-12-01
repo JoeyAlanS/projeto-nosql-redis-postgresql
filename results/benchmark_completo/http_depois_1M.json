@@ -1,0 +1,2590 @@
+{
+  "executed_at": "2026-12-01T14:36:19.922974+00:00",
+  "repetitions": 30,
+  "warmup": 3,
+  "client": "urllib, HTTP local, uma requisi\u00e7\u00e3o de cada vez, ordem alternada",
+  "results": {
+    "ID_dashboard": {
+      "postgres": {
+        "http_median_ms": 1.5930944999999999,
+        "backend_query_median_ms": null
+      },
+      "redis": {
+        "http_median_ms": 1.501555,
+        "backend_query_median_ms": null
+      }
+    },
+    "ID_query": {
+      "postgres": {
+        "http_median_ms": 1.6921435,
+        "backend_query_median_ms": 0.37130050000000003
+      },
+      "redis": {
+        "http_median_ms": 1.6784465000000002,
+        "backend_query_median_ms": 0.094258
+      }
+    },
+    "historico_200": {
+      "postgres": {
+        "http_median_ms": 4.2071605000000005,
+        "backend_query_median_ms": 1.0463105000000001
+      },
+      "redis": {
+        "http_median_ms": 3.5213645,
+        "backend_query_median_ms": 0.322839
+      }
+    },
+    "resumo_10000": {
+      "postgres": {
+        "http_median_ms": 9.723322,
+        "backend_query_median_ms": 5.8264665
+      },
+      "redis": {
+        "http_median_ms": 16.927596,
+        "backend_query_median_ms": 14.064097499999999
+      }
+    },
+    "resumo_total": {
+      "postgres": {
+        "http_median_ms": 125.456805,
+        "backend_query_median_ms": 121.20495700000001
+      },
+      "redis": {
+        "http_median_ms": 6.7429395,
+        "backend_query_median_ms": 3.6414935
+      }
+    },
+    "resumo_local": {
+      "postgres": {
+        "http_median_ms": 16.612734,
+        "backend_query_median_ms": 14.114645
+      },
+      "redis": {
+        "http_median_ms": 2.9683025,
+        "backend_query_median_ms": 0.6906745000000001
+      }
+    }
+  },
+  "samples": [
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 1,
+      "http_ms": 1.39022,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 1,
+      "http_ms": 1.512464,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 2,
+      "http_ms": 1.452882,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 2,
+      "http_ms": 2.08187,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 3,
+      "http_ms": 1.747051,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 3,
+      "http_ms": 2.164707,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 4,
+      "http_ms": 1.992666,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 4,
+      "http_ms": 1.995889,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 5,
+      "http_ms": 2.249047,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 5,
+      "http_ms": 2.12894,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 6,
+      "http_ms": 1.750038,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 6,
+      "http_ms": 1.472269,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 7,
+      "http_ms": 2.184715,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 7,
+      "http_ms": 1.944492,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 8,
+      "http_ms": 2.064823,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 8,
+      "http_ms": 1.892012,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 9,
+      "http_ms": 2.015307,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 9,
+      "http_ms": 3.076159,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 10,
+      "http_ms": 1.735374,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 10,
+      "http_ms": 1.383763,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 11,
+      "http_ms": 1.505793,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 11,
+      "http_ms": 1.469229,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 12,
+      "http_ms": 1.465835,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 12,
+      "http_ms": 1.303392,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 13,
+      "http_ms": 1.888325,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 13,
+      "http_ms": 1.761801,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 14,
+      "http_ms": 1.587278,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 14,
+      "http_ms": 1.530245,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 15,
+      "http_ms": 1.497317,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 15,
+      "http_ms": 1.656666,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 16,
+      "http_ms": 1.734052,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 16,
+      "http_ms": 1.288419,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 17,
+      "http_ms": 1.301352,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 17,
+      "http_ms": 1.8806,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 18,
+      "http_ms": 1.598911,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 18,
+      "http_ms": 1.437509,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 19,
+      "http_ms": 1.403719,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 19,
+      "http_ms": 1.49917,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 20,
+      "http_ms": 1.540638,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 20,
+      "http_ms": 1.386759,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 21,
+      "http_ms": 1.391138,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 21,
+      "http_ms": 1.640889,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 22,
+      "http_ms": 1.611807,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 22,
+      "http_ms": 1.367165,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 23,
+      "http_ms": 1.316652,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 23,
+      "http_ms": 1.414816,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 24,
+      "http_ms": 1.349411,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 24,
+      "http_ms": 1.28935,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 25,
+      "http_ms": 1.634332,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 25,
+      "http_ms": 1.495547,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 26,
+      "http_ms": 1.56865,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 26,
+      "http_ms": 1.485662,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 27,
+      "http_ms": 1.524976,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 27,
+      "http_ms": 1.573079,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 28,
+      "http_ms": 1.498257,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 28,
+      "http_ms": 1.594751,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 29,
+      "http_ms": 1.572701,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 29,
+      "http_ms": 1.535102,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "postgres",
+      "repetition": 30,
+      "http_ms": 1.300178,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_dashboard",
+      "source": "redis",
+      "repetition": 30,
+      "http_ms": 1.566883,
+      "backend_query_ms": null
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 1,
+      "http_ms": 1.564949,
+      "backend_query_ms": 0.10535
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 1,
+      "http_ms": 1.562785,
+      "backend_query_ms": 0.328057
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 2,
+      "http_ms": 1.643429,
+      "backend_query_ms": 0.356694
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 2,
+      "http_ms": 1.662306,
+      "backend_query_ms": 0.087758
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 3,
+      "http_ms": 1.562068,
+      "backend_query_ms": 0.077104
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 3,
+      "http_ms": 1.582041,
+      "backend_query_ms": 0.383943
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 4,
+      "http_ms": 1.5527,
+      "backend_query_ms": 0.347805
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 4,
+      "http_ms": 1.295549,
+      "backend_query_ms": 0.070425
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 5,
+      "http_ms": 1.283431,
+      "backend_query_ms": 0.069614
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 5,
+      "http_ms": 1.808501,
+      "backend_query_ms": 0.368174
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 6,
+      "http_ms": 1.533403,
+      "backend_query_ms": 0.312963
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 6,
+      "http_ms": 1.527302,
+      "backend_query_ms": 0.088515
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 7,
+      "http_ms": 1.36118,
+      "backend_query_ms": 0.075557
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 7,
+      "http_ms": 1.476383,
+      "backend_query_ms": 0.385745
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 8,
+      "http_ms": 1.529947,
+      "backend_query_ms": 0.290395
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 8,
+      "http_ms": 2.160078,
+      "backend_query_ms": 0.106503
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 9,
+      "http_ms": 1.690615,
+      "backend_query_ms": 0.123205
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 9,
+      "http_ms": 1.967748,
+      "backend_query_ms": 0.529933
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 10,
+      "http_ms": 2.040248,
+      "backend_query_ms": 0.528709
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 10,
+      "http_ms": 1.886348,
+      "backend_query_ms": 0.166675
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 11,
+      "http_ms": 2.008473,
+      "backend_query_ms": 0.173572
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 11,
+      "http_ms": 1.954037,
+      "backend_query_ms": 0.433238
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 12,
+      "http_ms": 1.78446,
+      "backend_query_ms": 0.389542
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 12,
+      "http_ms": 1.700999,
+      "backend_query_ms": 0.080842
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 13,
+      "http_ms": 1.742898,
+      "backend_query_ms": 0.114017
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 13,
+      "http_ms": 1.804592,
+      "backend_query_ms": 0.385519
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 14,
+      "http_ms": 1.804704,
+      "backend_query_ms": 0.385936
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 14,
+      "http_ms": 1.988341,
+      "backend_query_ms": 0.230983
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 15,
+      "http_ms": 1.673062,
+      "backend_query_ms": 0.091766
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 15,
+      "http_ms": 1.658005,
+      "backend_query_ms": 0.332012
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 16,
+      "http_ms": 1.644867,
+      "backend_query_ms": 0.365953
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 16,
+      "http_ms": 1.659616,
+      "backend_query_ms": 0.114839
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 17,
+      "http_ms": 1.537798,
+      "backend_query_ms": 0.087557
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 17,
+      "http_ms": 1.786643,
+      "backend_query_ms": 0.417069
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 18,
+      "http_ms": 1.704378,
+      "backend_query_ms": 0.329011
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 18,
+      "http_ms": 1.683831,
+      "backend_query_ms": 0.086662
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 19,
+      "http_ms": 1.404157,
+      "backend_query_ms": 0.077463
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 19,
+      "http_ms": 1.410896,
+      "backend_query_ms": 0.287606
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 20,
+      "http_ms": 1.389339,
+      "backend_query_ms": 0.269686
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 20,
+      "http_ms": 1.25705,
+      "backend_query_ms": 0.078311
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 21,
+      "http_ms": 1.517407,
+      "backend_query_ms": 0.084959
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 21,
+      "http_ms": 1.635565,
+      "backend_query_ms": 0.412449
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 22,
+      "http_ms": 1.834305,
+      "backend_query_ms": 0.435163
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 22,
+      "http_ms": 1.615854,
+      "backend_query_ms": 0.094875
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 23,
+      "http_ms": 1.968485,
+      "backend_query_ms": 0.121642
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 23,
+      "http_ms": 2.172633,
+      "backend_query_ms": 0.374427
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 24,
+      "http_ms": 2.084957,
+      "backend_query_ms": 0.385903
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 24,
+      "http_ms": 1.80753,
+      "backend_query_ms": 0.119056
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 25,
+      "http_ms": 1.93271,
+      "backend_query_ms": 0.134233
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 25,
+      "http_ms": 2.177656,
+      "backend_query_ms": 0.436899
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 26,
+      "http_ms": 1.679909,
+      "backend_query_ms": 0.316804
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 26,
+      "http_ms": 1.692902,
+      "backend_query_ms": 0.092883
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 27,
+      "http_ms": 1.545304,
+      "backend_query_ms": 0.094563
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 27,
+      "http_ms": 1.768162,
+      "backend_query_ms": 0.360825
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 28,
+      "http_ms": 1.676087,
+      "backend_query_ms": 0.385996
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 28,
+      "http_ms": 1.696753,
+      "backend_query_ms": 0.130038
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 29,
+      "http_ms": 1.730326,
+      "backend_query_ms": 0.103
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 29,
+      "http_ms": 1.750679,
+      "backend_query_ms": 0.346301
+    },
+    {
+      "case": "ID_query",
+      "source": "postgres",
+      "repetition": 30,
+      "http_ms": 1.657883,
+      "backend_query_ms": 0.348259
+    },
+    {
+      "case": "ID_query",
+      "source": "redis",
+      "repetition": 30,
+      "http_ms": 1.746808,
+      "backend_query_ms": 0.093953
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 1,
+      "http_ms": 3.318176,
+      "backend_query_ms": 0.319617
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 1,
+      "http_ms": 4.604446,
+      "backend_query_ms": 1.380732
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 2,
+      "http_ms": 4.107773,
+      "backend_query_ms": 1.191803
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 2,
+      "http_ms": 3.280913,
+      "backend_query_ms": 0.325859
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 3,
+      "http_ms": 3.641633,
+      "backend_query_ms": 0.310262
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 3,
+      "http_ms": 4.218591,
+      "backend_query_ms": 1.242003
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 4,
+      "http_ms": 4.702914,
+      "backend_query_ms": 1.282076
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 4,
+      "http_ms": 3.416253,
+      "backend_query_ms": 0.342879
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 5,
+      "http_ms": 3.367608,
+      "backend_query_ms": 0.277564
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 5,
+      "http_ms": 3.404749,
+      "backend_query_ms": 0.918162
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 6,
+      "http_ms": 3.259792,
+      "backend_query_ms": 0.96255
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 6,
+      "http_ms": 2.65706,
+      "backend_query_ms": 0.227653
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 7,
+      "http_ms": 2.55771,
+      "backend_query_ms": 0.200654
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 7,
+      "http_ms": 3.123267,
+      "backend_query_ms": 0.88639
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 8,
+      "http_ms": 3.483943,
+      "backend_query_ms": 1.0138
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 8,
+      "http_ms": 2.746674,
+      "backend_query_ms": 0.26359
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 9,
+      "http_ms": 2.964395,
+      "backend_query_ms": 0.323085
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 9,
+      "http_ms": 3.406528,
+      "backend_query_ms": 0.921523
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 10,
+      "http_ms": 3.311734,
+      "backend_query_ms": 0.962043
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 10,
+      "http_ms": 2.874115,
+      "backend_query_ms": 0.343516
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 11,
+      "http_ms": 3.316638,
+      "backend_query_ms": 0.367454
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 11,
+      "http_ms": 4.19573,
+      "backend_query_ms": 1.093608
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 12,
+      "http_ms": 4.79396,
+      "backend_query_ms": 1.566027
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 12,
+      "http_ms": 3.522919,
+      "backend_query_ms": 0.342018
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 13,
+      "http_ms": 3.791029,
+      "backend_query_ms": 0.40172
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 13,
+      "http_ms": 4.320693,
+      "backend_query_ms": 1.35138
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 14,
+      "http_ms": 3.77711,
+      "backend_query_ms": 0.782408
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 14,
+      "http_ms": 4.058627,
+      "backend_query_ms": 0.214487
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 15,
+      "http_ms": 3.422588,
+      "backend_query_ms": 0.318483
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 15,
+      "http_ms": 3.780663,
+      "backend_query_ms": 0.983495
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 16,
+      "http_ms": 4.47061,
+      "backend_query_ms": 1.159128
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 16,
+      "http_ms": 3.591203,
+      "backend_query_ms": 0.322593
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 17,
+      "http_ms": 3.524096,
+      "backend_query_ms": 0.290124
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 17,
+      "http_ms": 3.703861,
+      "backend_query_ms": 0.857994
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 18,
+      "http_ms": 4.344322,
+      "backend_query_ms": 1.088723
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 18,
+      "http_ms": 3.889221,
+      "backend_query_ms": 0.364734
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 19,
+      "http_ms": 3.951364,
+      "backend_query_ms": 0.525034
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 19,
+      "http_ms": 5.050069,
+      "backend_query_ms": 1.059446
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 20,
+      "http_ms": 4.712342,
+      "backend_query_ms": 1.176547
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 20,
+      "http_ms": 4.585287,
+      "backend_query_ms": 0.356146
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 21,
+      "http_ms": 4.824728,
+      "backend_query_ms": 0.297667
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 21,
+      "http_ms": 4.536629,
+      "backend_query_ms": 1.033175
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 22,
+      "http_ms": 5.012837,
+      "backend_query_ms": 1.194563
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 22,
+      "http_ms": 4.073546,
+      "backend_query_ms": 0.304321
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 23,
+      "http_ms": 3.51981,
+      "backend_query_ms": 0.438545
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 23,
+      "http_ms": 4.026557,
+      "backend_query_ms": 0.834515
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 24,
+      "http_ms": 4.23021,
+      "backend_query_ms": 0.973789
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 24,
+      "http_ms": 3.514529,
+      "backend_query_ms": 0.449233
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 25,
+      "http_ms": 3.70806,
+      "backend_query_ms": 0.294126
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 25,
+      "http_ms": 3.734814,
+      "backend_query_ms": 1.125407
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 26,
+      "http_ms": 3.755739,
+      "backend_query_ms": 0.882678
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 26,
+      "http_ms": 3.751409,
+      "backend_query_ms": 0.403114
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 27,
+      "http_ms": 3.376641,
+      "backend_query_ms": 0.237163
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 27,
+      "http_ms": 3.859657,
+      "backend_query_ms": 0.92726
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 28,
+      "http_ms": 4.354978,
+      "backend_query_ms": 1.003415
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 28,
+      "http_ms": 3.503715,
+      "backend_query_ms": 0.333368
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 29,
+      "http_ms": 3.739454,
+      "backend_query_ms": 0.299494
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 29,
+      "http_ms": 4.328636,
+      "backend_query_ms": 1.073667
+    },
+    {
+      "case": "historico_200",
+      "source": "postgres",
+      "repetition": 30,
+      "http_ms": 4.494928,
+      "backend_query_ms": 1.116799
+    },
+    {
+      "case": "historico_200",
+      "source": "redis",
+      "repetition": 30,
+      "http_ms": 3.726122,
+      "backend_query_ms": 0.430203
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 1,
+      "http_ms": 18.431229,
+      "backend_query_ms": 14.947643
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 1,
+      "http_ms": 11.707643,
+      "backend_query_ms": 7.456928
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 2,
+      "http_ms": 11.243626,
+      "backend_query_ms": 7.283831
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 2,
+      "http_ms": 18.645397,
+      "backend_query_ms": 15.718474
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 3,
+      "http_ms": 16.941627,
+      "backend_query_ms": 14.074363
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 3,
+      "http_ms": 11.415363,
+      "backend_query_ms": 7.337139
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 4,
+      "http_ms": 11.243609,
+      "backend_query_ms": 7.152667
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 4,
+      "http_ms": 17.11389,
+      "backend_query_ms": 14.130381
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 5,
+      "http_ms": 16.954218,
+      "backend_query_ms": 14.015431
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 5,
+      "http_ms": 11.143308,
+      "backend_query_ms": 7.30564
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 6,
+      "http_ms": 11.338115,
+      "backend_query_ms": 7.509398
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 6,
+      "http_ms": 16.707025,
+      "backend_query_ms": 13.955235
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 7,
+      "http_ms": 16.67999,
+      "backend_query_ms": 14.084274
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 7,
+      "http_ms": 9.032837,
+      "backend_query_ms": 5.693793
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 8,
+      "http_ms": 8.246762,
+      "backend_query_ms": 5.186925
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 8,
+      "http_ms": 13.96912,
+      "backend_query_ms": 11.080528
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 9,
+      "http_ms": 15.968723,
+      "backend_query_ms": 13.236142
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 9,
+      "http_ms": 10.732083,
+      "backend_query_ms": 6.899147
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 10,
+      "http_ms": 10.955644,
+      "backend_query_ms": 7.080519
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 10,
+      "http_ms": 18.523988,
+      "backend_query_ms": 15.887693
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 11,
+      "http_ms": 17.572829,
+      "backend_query_ms": 14.54567
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 11,
+      "http_ms": 10.69021,
+      "backend_query_ms": 6.708758
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 12,
+      "http_ms": 10.235493,
+      "backend_query_ms": 6.669647
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 12,
+      "http_ms": 16.47081,
+      "backend_query_ms": 13.730684
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 13,
+      "http_ms": 16.947439,
+      "backend_query_ms": 14.053832
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 13,
+      "http_ms": 9.47838,
+      "backend_query_ms": 6.020814
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 14,
+      "http_ms": 7.652566,
+      "backend_query_ms": 4.978655
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 14,
+      "http_ms": 16.259549,
+      "backend_query_ms": 13.938073
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 15,
+      "http_ms": 15.563251,
+      "backend_query_ms": 13.331946
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 15,
+      "http_ms": 11.171008,
+      "backend_query_ms": 5.736147
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 16,
+      "http_ms": 8.060077,
+      "backend_query_ms": 4.782718
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 16,
+      "http_ms": 17.982623,
+      "backend_query_ms": 15.045106
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 17,
+      "http_ms": 16.612773,
+      "backend_query_ms": 13.754223
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 17,
+      "http_ms": 9.968264,
+      "backend_query_ms": 6.188709
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 18,
+      "http_ms": 10.741581,
+      "backend_query_ms": 5.861658
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 18,
+      "http_ms": 17.336631,
+      "backend_query_ms": 14.698805
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 19,
+      "http_ms": 17.180324,
+      "backend_query_ms": 14.337896
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 19,
+      "http_ms": 8.627702,
+      "backend_query_ms": 5.450483
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 20,
+      "http_ms": 8.947965,
+      "backend_query_ms": 5.791275
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 20,
+      "http_ms": 16.975429,
+      "backend_query_ms": 14.125119
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 21,
+      "http_ms": 16.377082,
+      "backend_query_ms": 13.488575
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 21,
+      "http_ms": 8.311248,
+      "backend_query_ms": 4.960733
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 22,
+      "http_ms": 8.576252,
+      "backend_query_ms": 5.445007
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 22,
+      "http_ms": 13.334699,
+      "backend_query_ms": 10.82687
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 23,
+      "http_ms": 22.407649,
+      "backend_query_ms": 19.9737
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 23,
+      "http_ms": 10.954372,
+      "backend_query_ms": 7.282337
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 24,
+      "http_ms": 10.379852,
+      "backend_query_ms": 6.640266
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 24,
+      "http_ms": 21.692682,
+      "backend_query_ms": 18.599012
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 25,
+      "http_ms": 16.436145,
+      "backend_query_ms": 13.973937
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 25,
+      "http_ms": 8.897946,
+      "backend_query_ms": 5.630268
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 26,
+      "http_ms": 8.104008,
+      "backend_query_ms": 5.238805
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 26,
+      "http_ms": 17.436056,
+      "backend_query_ms": 14.609371
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 27,
+      "http_ms": 16.08932,
+      "backend_query_ms": 13.585096
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 27,
+      "http_ms": 8.229744,
+      "backend_query_ms": 5.108523
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 28,
+      "http_ms": 7.345135,
+      "backend_query_ms": 4.780378
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 28,
+      "http_ms": 16.913565,
+      "backend_query_ms": 14.116525
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 29,
+      "http_ms": 16.206764,
+      "backend_query_ms": 13.486792
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 29,
+      "http_ms": 9.1069,
+      "backend_query_ms": 5.656382
+    },
+    {
+      "case": "resumo_10000",
+      "source": "postgres",
+      "repetition": 30,
+      "http_ms": 6.926769,
+      "backend_query_ms": 4.489448
+    },
+    {
+      "case": "resumo_10000",
+      "source": "redis",
+      "repetition": 30,
+      "http_ms": 13.175468,
+      "backend_query_ms": 11.085071
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 1,
+      "http_ms": 9.753571,
+      "backend_query_ms": 3.840648
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 1,
+      "http_ms": 153.586533,
+      "backend_query_ms": 149.39882
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 2,
+      "http_ms": 125.051845,
+      "backend_query_ms": 120.242898
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 2,
+      "http_ms": 6.855886,
+      "backend_query_ms": 3.517453
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 3,
+      "http_ms": 6.469816,
+      "backend_query_ms": 3.271085
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 3,
+      "http_ms": 136.393947,
+      "backend_query_ms": 132.043113
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 4,
+      "http_ms": 146.427705,
+      "backend_query_ms": 139.085969
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 4,
+      "http_ms": 6.305138,
+      "backend_query_ms": 3.264532
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 5,
+      "http_ms": 6.80204,
+      "backend_query_ms": 3.388389
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 5,
+      "http_ms": 135.450546,
+      "backend_query_ms": 130.195217
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 6,
+      "http_ms": 140.550314,
+      "backend_query_ms": 135.890419
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 6,
+      "http_ms": 9.062833,
+      "backend_query_ms": 4.717611
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 7,
+      "http_ms": 6.570069,
+      "backend_query_ms": 3.515889
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 7,
+      "http_ms": 131.626293,
+      "backend_query_ms": 127.814555
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 8,
+      "http_ms": 127.644958,
+      "backend_query_ms": 123.781488
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 8,
+      "http_ms": 7.073906,
+      "backend_query_ms": 3.909157
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 9,
+      "http_ms": 5.739772,
+      "backend_query_ms": 2.882712
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 9,
+      "http_ms": 111.031225,
+      "backend_query_ms": 107.768049
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 10,
+      "http_ms": 125.861765,
+      "backend_query_ms": 122.167016
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 10,
+      "http_ms": 6.35232,
+      "backend_query_ms": 3.765534
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 11,
+      "http_ms": 5.744802,
+      "backend_query_ms": 3.342604
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 11,
+      "http_ms": 128.050482,
+      "backend_query_ms": 124.564925
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 12,
+      "http_ms": 112.721567,
+      "backend_query_ms": 108.474013
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 12,
+      "http_ms": 11.534934,
+      "backend_query_ms": 7.45133
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 13,
+      "http_ms": 9.061825,
+      "backend_query_ms": 5.905271
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 13,
+      "http_ms": 151.426754,
+      "backend_query_ms": 147.49851
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 14,
+      "http_ms": 138.574105,
+      "backend_query_ms": 134.646137
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 14,
+      "http_ms": 7.8918,
+      "backend_query_ms": 4.839371
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 15,
+      "http_ms": 5.938958,
+      "backend_query_ms": 3.366792
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 15,
+      "http_ms": 135.116415,
+      "backend_query_ms": 131.786497
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 16,
+      "http_ms": 100.583706,
+      "backend_query_ms": 97.430752
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 16,
+      "http_ms": 6.87078,
+      "backend_query_ms": 3.772954
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 17,
+      "http_ms": 7.657745,
+      "backend_query_ms": 5.101011
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 17,
+      "http_ms": 126.29816,
+      "backend_query_ms": 122.906107
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 18,
+      "http_ms": 101.705559,
+      "backend_query_ms": 97.514322
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 18,
+      "http_ms": 6.075983,
+      "backend_query_ms": 3.291099
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 19,
+      "http_ms": 5.977367,
+      "backend_query_ms": 3.435116
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 19,
+      "http_ms": 123.298065,
+      "backend_query_ms": 120.02524
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 20,
+      "http_ms": 108.054312,
+      "backend_query_ms": 103.895313
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 20,
+      "http_ms": 8.508346,
+      "backend_query_ms": 4.264707
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 21,
+      "http_ms": 7.89701,
+      "backend_query_ms": 4.084961
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 21,
+      "http_ms": 130.823522,
+      "backend_query_ms": 125.898983
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 22,
+      "http_ms": 118.145822,
+      "backend_query_ms": 110.985455
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 22,
+      "http_ms": 6.577785,
+      "backend_query_ms": 3.456946
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 23,
+      "http_ms": 5.586467,
+      "backend_query_ms": 2.995249
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 23,
+      "http_ms": 112.99323,
+      "backend_query_ms": 109.464367
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 24,
+      "http_ms": 121.192798,
+      "backend_query_ms": 116.651198
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 24,
+      "http_ms": 6.7897,
+      "backend_query_ms": 4.185376
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 25,
+      "http_ms": 5.48422,
+      "backend_query_ms": 3.077972
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 25,
+      "http_ms": 122.101373,
+      "backend_query_ms": 118.067221
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 26,
+      "http_ms": 98.03604,
+      "backend_query_ms": 94.607349
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 26,
+      "http_ms": 6.96351,
+      "backend_query_ms": 3.953543
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 27,
+      "http_ms": 5.402233,
+      "backend_query_ms": 3.050632
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 27,
+      "http_ms": 100.274204,
+      "backend_query_ms": 97.329097
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 28,
+      "http_ms": 108.149553,
+      "backend_query_ms": 104.829695
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 28,
+      "http_ms": 5.671592,
+      "backend_query_ms": 3.044199
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 29,
+      "http_ms": 6.696179,
+      "backend_query_ms": 4.113604
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 29,
+      "http_ms": 132.242129,
+      "backend_query_ms": 128.529653
+    },
+    {
+      "case": "resumo_total",
+      "source": "postgres",
+      "repetition": 30,
+      "http_ms": 123.32221,
+      "backend_query_ms": 119.489566
+    },
+    {
+      "case": "resumo_total",
+      "source": "redis",
+      "repetition": 30,
+      "http_ms": 7.687801,
+      "backend_query_ms": 4.622832
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 1,
+      "http_ms": 3.003725,
+      "backend_query_ms": 0.669007
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 1,
+      "http_ms": 15.080033,
+      "backend_query_ms": 12.462502
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 2,
+      "http_ms": 19.063929,
+      "backend_query_ms": 16.166712
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 2,
+      "http_ms": 3.234576,
+      "backend_query_ms": 0.789461
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 3,
+      "http_ms": 2.938412,
+      "backend_query_ms": 0.720696
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 3,
+      "http_ms": 18.847073,
+      "backend_query_ms": 16.257557
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 4,
+      "http_ms": 17.663642,
+      "backend_query_ms": 15.096138
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 4,
+      "http_ms": 3.043881,
+      "backend_query_ms": 0.785921
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 5,
+      "http_ms": 3.26924,
+      "backend_query_ms": 0.752713
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 5,
+      "http_ms": 18.72547,
+      "backend_query_ms": 16.271445
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 6,
+      "http_ms": 15.709152,
+      "backend_query_ms": 13.512009
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 6,
+      "http_ms": 2.319719,
+      "backend_query_ms": 0.554413
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 7,
+      "http_ms": 2.437526,
+      "backend_query_ms": 0.556618
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 7,
+      "http_ms": 12.688513,
+      "backend_query_ms": 10.177927
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 8,
+      "http_ms": 15.634033,
+      "backend_query_ms": 12.860686
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 8,
+      "http_ms": 2.966955,
+      "backend_query_ms": 0.733752
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 9,
+      "http_ms": 3.019025,
+      "backend_query_ms": 0.699516
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 9,
+      "http_ms": 13.386067,
+      "backend_query_ms": 10.454898
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 10,
+      "http_ms": 16.378431,
+      "backend_query_ms": 13.732184
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 10,
+      "http_ms": 2.96965,
+      "backend_query_ms": 0.495887
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 11,
+      "http_ms": 2.042957,
+      "backend_query_ms": 0.458306
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 11,
+      "http_ms": 15.599766,
+      "backend_query_ms": 13.686411
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 12,
+      "http_ms": 16.102523,
+      "backend_query_ms": 14.063682
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 12,
+      "http_ms": 2.330935,
+      "backend_query_ms": 0.586758
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 13,
+      "http_ms": 2.028482,
+      "backend_query_ms": 0.463097
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 13,
+      "http_ms": 15.428728,
+      "backend_query_ms": 12.924119
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 14,
+      "http_ms": 16.183242,
+      "backend_query_ms": 13.337565
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 14,
+      "http_ms": 3.108738,
+      "backend_query_ms": 0.707616
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 15,
+      "http_ms": 2.902514,
+      "backend_query_ms": 0.718725
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 15,
+      "http_ms": 20.64709,
+      "backend_query_ms": 17.844761
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 16,
+      "http_ms": 17.265997,
+      "backend_query_ms": 14.808016
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 16,
+      "http_ms": 2.854341,
+      "backend_query_ms": 0.705266
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 17,
+      "http_ms": 2.784671,
+      "backend_query_ms": 0.634692
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 17,
+      "http_ms": 16.847037,
+      "backend_query_ms": 14.165608
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 18,
+      "http_ms": 14.758934,
+      "backend_query_ms": 12.547573
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 18,
+      "http_ms": 2.631743,
+      "backend_query_ms": 0.586398
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 19,
+      "http_ms": 3.412401,
+      "backend_query_ms": 0.902016
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 19,
+      "http_ms": 23.754421,
+      "backend_query_ms": 20.406559
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 20,
+      "http_ms": 23.516603,
+      "backend_query_ms": 20.506696
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 20,
+      "http_ms": 3.327543,
+      "backend_query_ms": 0.848723
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 21,
+      "http_ms": 2.822305,
+      "backend_query_ms": 0.681833
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 21,
+      "http_ms": 23.725453,
+      "backend_query_ms": 21.147179
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 22,
+      "http_ms": 22.946354,
+      "backend_query_ms": 19.814219
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 22,
+      "http_ms": 3.636808,
+      "backend_query_ms": 0.976038
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 23,
+      "http_ms": 3.144765,
+      "backend_query_ms": 0.900865
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 23,
+      "http_ms": 17.562627,
+      "backend_query_ms": 14.684663
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 24,
+      "http_ms": 15.892833,
+      "backend_query_ms": 13.465667
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 24,
+      "http_ms": 3.829343,
+      "backend_query_ms": 0.635805
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 25,
+      "http_ms": 2.419486,
+      "backend_query_ms": 0.554528
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 25,
+      "http_ms": 15.066846,
+      "backend_query_ms": 12.706343
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 26,
+      "http_ms": 17.708561,
+      "backend_query_ms": 14.837997
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 26,
+      "http_ms": 3.178207,
+      "backend_query_ms": 0.632781
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 27,
+      "http_ms": 3.241665,
+      "backend_query_ms": 0.80893
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 27,
+      "http_ms": 22.691881,
+      "backend_query_ms": 19.541424
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 28,
+      "http_ms": 22.545438,
+      "backend_query_ms": 19.673344
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 28,
+      "http_ms": 3.073126,
+      "backend_query_ms": 0.765261
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 29,
+      "http_ms": 2.663931,
+      "backend_query_ms": 0.673255
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 29,
+      "http_ms": 15.61367,
+      "backend_query_ms": 13.164057
+    },
+    {
+      "case": "resumo_local",
+      "source": "postgres",
+      "repetition": 30,
+      "http_ms": 16.181726,
+      "backend_query_ms": 13.714727
+    },
+    {
+      "case": "resumo_local",
+      "source": "redis",
+      "repetition": 30,
+      "http_ms": 2.526913,
+      "backend_query_ms": 0.612683
+    }
+  ]
+}

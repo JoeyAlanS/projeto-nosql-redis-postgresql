@@ -75,7 +75,7 @@ class OptimizedContracts(unittest.TestCase):
         for i in (1,2,3):
             self.sql.delete(self.ids[i]); self.fast.delete(self.ids[i]); self.equivalent()
         self.assertEqual(self.equivalent()['count'],0)
-        self.assertFalse(self.rd.exists(f'{PREFIX}:sensor:1:day:{self.start}'))
+        self.assertFalse(self.rd.hexists(f'{PREFIX}:day:{self.start}', 1))
 
     def test_inclusive_partial_midnight_empty_and_materialized(self):
         for i,dt in enumerate((0,1,86399,86400,86401,172800)):
@@ -156,6 +156,48 @@ class OptimizedContracts(unittest.TestCase):
                 self.assertEqual(json.load(response)['strategy'],'redis_baseline')
         finally:
             self.rd.set(STATE,'ready')
+
+    def test_unpack_many_matches_row_by_row_parser(self):
+        from app.redis_optimized import unpack, unpack_many
+        members = ['1,2,3,4,5', '8999999999999999,2147483647,253402300799,-5000,0']
+        self.assertEqual(unpack_many(members), [unpack(m) for m in members])
+        self.assertEqual(unpack_many([]), [])
+        with self.assertRaises(ValueError):
+            unpack_many(['1,2,3'])
+
+    def test_location_index_matches_location_field(self):
+        from app.store import LOCATION_INDEX_READY
+        self.assertTrue(self.rd.exists(LOCATION_INDEX_READY))
+        for location in ('Laboratório', 'Estufa', 'Local inexistente'):
+            fallback = [sid for sid in self.slow.sensor_ids() if self.rd.hget(f'iot:sensor:{sid}', 'location') == location]
+            self.assertEqual(self.fast.sensor_ids(location), fallback)
+
+    def test_summary_with_duplicates_unknown_and_many_sensors(self):
+        for i in range(3):
+            self.create(self.row(i))
+        lo, hi = self.start, self.start + 86400
+        expected = self.sql.summary([1, 2, 999_999], lo, hi)
+        # Mais de 4.000 sensores força a leitura em blocos no Lua.
+        many = list(range(1, 4500)) + [1, 1]
+        self.assertEqual(self.sql.summary(many, lo, hi), self.fast.summary(many, lo, hi))
+        self.assertEqual(expected, self.fast.summary([1, 2, 999_999, 2], lo, hi))
+
+    def test_pooled_store_commits_and_reuses_connections(self):
+        from app.store import store, pg_pool
+        row = self.row(0)
+        for source in ('postgres', 'redis'):
+            with store(source) as s:
+                s.create(row)
+            with store(source) as s:
+                self.assertEqual(s.point(row['id']), row)
+                s.delete(row['id'])
+        with self.assertRaises(Conflict), store('postgres') as s:
+            s.create(dict(row, id=self.ids[1]))
+            s.create(dict(row, id=self.ids[1]))
+        # Falha desfaz a transação inteira e devolve a conexão utilizável.
+        with store('postgres') as s:
+            self.assertIsNone(s.point(self.ids[1]))
+        self.assertLessEqual(pg_pool().get_stats()['pool_size'], pg_pool().max_size)
 
 
 if __name__ == '__main__': unittest.main()

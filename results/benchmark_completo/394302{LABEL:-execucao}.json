@@ -1,0 +1,1687 @@
+{
+  "label": "394302{LABEL:-execucao}",
+  "executed_at": "2026-12-01T15:58:25.395431+00:00",
+  "records": 1000000,
+  "sensors": 1000,
+  "dataset_sha256": "519f2a3fceac765890289c51876e3be1980ff8c03d9f74d9768beb84a264369f",
+  "seconds_per_cell": 3.0,
+  "warmup_per_client": 5,
+  "clients": [
+    1,
+    4,
+    16,
+    32
+  ],
+  "equivalence_checks": 30,
+  "write_leftovers": {
+    "postgres": 0,
+    "redis": 0
+  },
+  "redis_strategy": "redis_optimized",
+  "environment": {
+    "platform": "Linux-7.2.11-arch1-1-x86_64-with-glibc2.41",
+    "cpus": 12,
+    "python": "3.12.16",
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "redis": "8.10.3",
+    "redis_appendfsync": "everysec",
+    "postgres_synchronous_commit": "on"
+  },
+  "memory": {
+    "redis_used_memory_bytes": 348787616,
+    "redis_used_memory_dataset_bytes": 306711400,
+    "redis_rss_bytes": 381173760,
+    "postgres_database_bytes": 248616627,
+    "postgres_readings_bytes": 239460352,
+    "postgres_rollup_bytes": 589824,
+    "postgres_shared_buffers": "128MB",
+    "postgres_rss_bytes_visible": null
+  },
+  "cells": [
+    {
+      "variant": "postgres",
+      "operation": "Q1_id",
+      "clients": 1,
+      "seconds": 3.0005068099999335,
+      "operations": 13586,
+      "ops_per_second": 4527.901738040148,
+      "latency": {
+        "read": {
+          "samples": 13586,
+          "mean_ms": 0.21807394722508464,
+          "p50_ms": 0.0990625,
+          "p95_ms": 0.6465682500000001,
+          "p99_ms": 0.8791178499999996,
+          "max_ms": 8.650656
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q1_id",
+      "clients": 1,
+      "seconds": 2.998820667000473,
+      "operations": 39300,
+      "ops_per_second": 13105.151779319054,
+      "latency": {
+        "read": {
+          "samples": 39300,
+          "mean_ms": 0.07485564615776082,
+          "p50_ms": 0.051977,
+          "p95_ms": 0.18896454999999995,
+          "p99_ms": 0.31223586000000014,
+          "max_ms": 2.38132
+        }
+      },
+      "server_cpu_seconds": 0.7040799999999994,
+      "server_cpu_ms_per_op": 0.01791552162849871,
+      "server_cpu_cores_busy": 0.2347856301471489
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q1_id",
+      "clients": 4,
+      "seconds": 3.0006438010004786,
+      "operations": 130571,
+      "ops_per_second": 43514.32847726373,
+      "latency": {
+        "read": {
+          "samples": 130571,
+          "mean_ms": 0.09006260236193335,
+          "p50_ms": 0.075809,
+          "p95_ms": 0.156321,
+          "p99_ms": 0.27644650000000004,
+          "max_ms": 4.257678
+        }
+      },
+      "server_cpu_seconds": 1.8312259999999991,
+      "server_cpu_ms_per_op": 0.014024752816475321,
+      "server_cpu_cores_busy": 0.6102777008685367
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q1_id",
+      "clients": 4,
+      "seconds": 3.0003619830004027,
+      "operations": 75551,
+      "ops_per_second": 25180.628346866324,
+      "latency": {
+        "read": {
+          "samples": 75551,
+          "mean_ms": 0.15598053888102079,
+          "p50_ms": 0.113527,
+          "p95_ms": 0.31868050000000003,
+          "p99_ms": 0.46276300000000004,
+          "max_ms": 8.712501
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q1_id",
+      "clients": 16,
+      "seconds": 3.0001581529995747,
+      "operations": 113646,
+      "ops_per_second": 37880.003054631,
+      "latency": {
+        "read": {
+          "samples": 113646,
+          "mean_ms": 0.4168756846259437,
+          "p50_ms": 0.2384775,
+          "p95_ms": 1.0990355,
+          "p99_ms": 2.38668575,
+          "max_ms": 15.211541
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q1_id",
+      "clients": 16,
+      "seconds": 2.9998753419986315,
+      "operations": 173792,
+      "ops_per_second": 57933.07394040351,
+      "latency": {
+        "read": {
+          "samples": 173792,
+          "mean_ms": 0.2726797945935371,
+          "p50_ms": 0.261052,
+          "p95_ms": 0.38371134999999995,
+          "p99_ms": 0.5286124499999997,
+          "max_ms": 3.723841
+        }
+      },
+      "server_cpu_seconds": 2.0451449999999998,
+      "server_cpu_ms_per_op": 0.011767774120788067,
+      "server_cpu_cores_busy": 0.6817433282535821
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q1_id",
+      "clients": 32,
+      "seconds": 3.000857625998833,
+      "operations": 153494,
+      "ops_per_second": 51150.044130770664,
+      "latency": {
+        "read": {
+          "samples": 153494,
+          "mean_ms": 0.6211624498416877,
+          "p50_ms": 0.5776224999999999,
+          "p95_ms": 0.8813401500000001,
+          "p99_ms": 1.3159683800000037,
+          "max_ms": 22.510499
+        }
+      },
+      "server_cpu_seconds": 1.9184610000000006,
+      "server_cpu_ms_per_op": 0.01249860580869611,
+      "server_cpu_cores_busy": 0.6393042386879125
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q1_id",
+      "clients": 32,
+      "seconds": 3.008527967000191,
+      "operations": 98180,
+      "ops_per_second": 32633.899726681106,
+      "latency": {
+        "read": {
+          "samples": 98180,
+          "mean_ms": 0.9706427872682827,
+          "p50_ms": 0.7210585,
+          "p95_ms": 2.66229175,
+          "p99_ms": 4.8404545000000105,
+          "max_ms": 27.82817
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q2_historico_200",
+      "clients": 1,
+      "seconds": 3.000474348998978,
+      "operations": 3298,
+      "ops_per_second": 1099.1595382577702,
+      "latency": {
+        "read": {
+          "samples": 3298,
+          "mean_ms": 0.9042076009702851,
+          "p50_ms": 0.8657905,
+          "p95_ms": 1.4766416499999993,
+          "p99_ms": 1.7918197999999994,
+          "max_ms": 4.915775
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q2_historico_200",
+      "clients": 1,
+      "seconds": 2.999665482000637,
+      "operations": 4689,
+      "ops_per_second": 1563.1743033135333,
+      "latency": {
+        "read": {
+          "samples": 4689,
+          "mean_ms": 0.6356892708466624,
+          "p50_ms": 0.610942,
+          "p95_ms": 0.932471599999999,
+          "p99_ms": 1.3987276799999993,
+          "max_ms": 2.782413
+        }
+      },
+      "server_cpu_seconds": 0.4044640000000008,
+      "server_cpu_ms_per_op": 0.08625805075709124,
+      "server_cpu_cores_busy": 0.1348363683973995
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q2_historico_200",
+      "clients": 4,
+      "seconds": 3.0004356449990155,
+      "operations": 18166,
+      "ops_per_second": 6054.4541357779935,
+      "latency": {
+        "read": {
+          "samples": 18166,
+          "mean_ms": 0.65693130078168,
+          "p50_ms": 0.615004,
+          "p95_ms": 0.97965675,
+          "p99_ms": 1.6709954499999995,
+          "max_ms": 3.566361
+        }
+      },
+      "server_cpu_seconds": 0.9917639999999963,
+      "server_cpu_ms_per_op": 0.05459451722998988,
+      "server_cpu_cores_busy": 0.3305400006339152
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q2_historico_200",
+      "clients": 4,
+      "seconds": 3.0007640789990546,
+      "operations": 13067,
+      "ops_per_second": 4354.55759133143,
+      "latency": {
+        "read": {
+          "samples": 13067,
+          "mean_ms": 0.9124882352491008,
+          "p50_ms": 0.930337,
+          "p95_ms": 1.2301989,
+          "p99_ms": 1.9126373000000005,
+          "max_ms": 3.842599
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q2_historico_200",
+      "clients": 16,
+      "seconds": 3.009818559999985,
+      "operations": 26804,
+      "ops_per_second": 8905.520205178125,
+      "latency": {
+        "read": {
+          "samples": 26804,
+          "mean_ms": 1.7831448587897327,
+          "p50_ms": 1.282874,
+          "p95_ms": 3.7407315499999996,
+          "p99_ms": 5.893382720000004,
+          "max_ms": 38.029986
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q2_historico_200",
+      "clients": 16,
+      "seconds": 3.0008327279992955,
+      "operations": 32846,
+      "ops_per_second": 10945.628422914118,
+      "latency": {
+        "read": {
+          "samples": 32846,
+          "mean_ms": 1.4559051437009072,
+          "p50_ms": 1.4378255,
+          "p95_ms": 2.4422052499999998,
+          "p99_ms": 3.2479481999999997,
+          "max_ms": 11.042955
+        }
+      },
+      "server_cpu_seconds": 1.5289590000000004,
+      "server_cpu_ms_per_op": 0.0465493210741034,
+      "server_cpu_cores_busy": 0.5095115718160613
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q2_historico_200",
+      "clients": 32,
+      "seconds": 3.00546838900118,
+      "operations": 34186,
+      "ops_per_second": 11374.599754603034,
+      "latency": {
+        "read": {
+          "samples": 34186,
+          "mean_ms": 2.798177093313052,
+          "p50_ms": 2.4616735,
+          "p95_ms": 5.645470749999999,
+          "p99_ms": 9.114483850000003,
+          "max_ms": 39.180718
+        }
+      },
+      "server_cpu_seconds": 1.7703229999999976,
+      "server_cpu_ms_per_op": 0.051785028959223,
+      "server_cpu_cores_busy": 0.589033977691689
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q2_historico_200",
+      "clients": 32,
+      "seconds": 3.0128639829999884,
+      "operations": 24278,
+      "ops_per_second": 8058.113521548939,
+      "latency": {
+        "read": {
+          "samples": 24278,
+          "mean_ms": 3.9413668181893073,
+          "p50_ms": 2.9185035,
+          "p95_ms": 10.687059949999998,
+          "p99_ms": 16.094369699999984,
+          "max_ms": 44.839394
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_total",
+      "clients": 1,
+      "seconds": 3.1436726430001727,
+      "operations": 14,
+      "ops_per_second": 4.453389900876912,
+      "latency": {
+        "read": {
+          "samples": 14,
+          "mean_ms": 224.54629328571428,
+          "p50_ms": 218.2556095,
+          "p95_ms": 249.61660195,
+          "p99_ms": 250.93073399,
+          "max_ms": 251.259267
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_total",
+      "clients": 1,
+      "seconds": 3.002047037000011,
+      "operations": 508,
+      "ops_per_second": 169.21786825420688,
+      "latency": {
+        "read": {
+          "samples": 508,
+          "mean_ms": 5.904401403543306,
+          "p50_ms": 5.754231,
+          "p95_ms": 7.436906099999997,
+          "p99_ms": 8.70090023,
+          "max_ms": 9.636009
+        }
+      },
+      "server_cpu_seconds": 2.6404419999999966,
+      "server_cpu_ms_per_op": 5.197720472440938,
+      "server_cpu_cores_busy": 0.8795471781277046
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_total",
+      "clients": 1,
+      "seconds": 3.004043527000249,
+      "operations": 459,
+      "ops_per_second": 152.7940577007365,
+      "latency": {
+        "read": {
+          "samples": 459,
+          "mean_ms": 6.539384851851852,
+          "p50_ms": 6.423237,
+          "p95_ms": 8.0157631,
+          "p99_ms": 8.796670940000006,
+          "max_ms": 10.747181
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_total",
+      "clients": 4,
+      "seconds": 3.0142737979986123,
+      "operations": 544,
+      "ops_per_second": 180.47464711440605,
+      "latency": {
+        "read": {
+          "samples": 544,
+          "mean_ms": 22.184266490808824,
+          "p50_ms": 21.6455025,
+          "p95_ms": 28.970657950000014,
+          "p99_ms": 32.71798123000002,
+          "max_ms": 34.384588
+        }
+      },
+      "server_cpu_seconds": 2.9877010000000013,
+      "server_cpu_ms_per_op": 5.492097426470591,
+      "server_cpu_cores_busy": 0.9911843449602175
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_total",
+      "clients": 4,
+      "seconds": 3.0043289229997754,
+      "operations": 1327,
+      "ops_per_second": 441.6959773748779,
+      "latency": {
+        "read": {
+          "samples": 1327,
+          "mean_ms": 9.044719655614168,
+          "p50_ms": 8.829518,
+          "p95_ms": 12.1158654,
+          "p99_ms": 14.41816254,
+          "max_ms": 24.819551
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_total",
+      "clients": 4,
+      "seconds": 3.256845269999758,
+      "operations": 44,
+      "ops_per_second": 13.510006264437386,
+      "latency": {
+        "read": {
+          "samples": 44,
+          "mean_ms": 292.6805187045454,
+          "p50_ms": 288.4205115,
+          "p95_ms": 319.10753335,
+          "p99_ms": 327.8645078,
+          "max_ms": 328.144498
+        }
+      }
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_total",
+      "clients": 16,
+      "seconds": 3.022258849001446,
+      "operations": 2382,
+      "ops_per_second": 788.1522129671364,
+      "latency": {
+        "read": {
+          "samples": 2382,
+          "mean_ms": 20.206238489504617,
+          "p50_ms": 17.519704,
+          "p95_ms": 34.824188649999996,
+          "p99_ms": 50.29122095000003,
+          "max_ms": 131.768268
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_total",
+      "clients": 16,
+      "seconds": 3.4392851569991763,
+      "operations": 75,
+      "ops_per_second": 21.80685711604051,
+      "latency": {
+        "read": {
+          "samples": 75,
+          "mean_ms": 691.41492168,
+          "p50_ms": 660.618558,
+          "p95_ms": 1013.2150300000001,
+          "p99_ms": 1109.7563270000003,
+          "max_ms": 1142.510614
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_total",
+      "clients": 16,
+      "seconds": 2.9596024780003063,
+      "operations": 543,
+      "ops_per_second": 183.4705856736831,
+      "latency": {
+        "read": {
+          "samples": 543,
+          "mean_ms": 89.39104194475138,
+          "p50_ms": 81.785273,
+          "p95_ms": 122.4726743,
+          "p99_ms": 148.72144892,
+          "max_ms": 157.574577
+        }
+      },
+      "server_cpu_seconds": 2.9716720000000016,
+      "server_cpu_ms_per_op": 5.472692449355436,
+      "server_cpu_cores_busy": 1.004078088895185
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_total",
+      "clients": 32,
+      "seconds": 3.5936613060002855,
+      "operations": 86,
+      "ops_per_second": 23.93102540197848,
+      "latency": {
+        "read": {
+          "samples": 86,
+          "mean_ms": 1217.4012225930232,
+          "p50_ms": 1281.741017,
+          "p95_ms": 1700.1916175000001,
+          "p99_ms": 1806.0237438000001,
+          "max_ms": 1822.20347
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_total",
+      "clients": 32,
+      "seconds": 3.1157043690000137,
+      "operations": 593,
+      "ops_per_second": 190.3261445148994,
+      "latency": {
+        "read": {
+          "samples": 593,
+          "mean_ms": 166.9116372242833,
+          "p50_ms": 158.843268,
+          "p95_ms": 239.7723436,
+          "p99_ms": 247.0597274,
+          "max_ms": 248.077633
+        }
+      },
+      "server_cpu_seconds": 3.0538409999999985,
+      "server_cpu_ms_per_op": 5.149816188870149,
+      "server_cpu_cores_busy": 0.9801446601880685
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_total",
+      "clients": 32,
+      "seconds": 3.048105242998645,
+      "operations": 2519,
+      "ops_per_second": 826.4150346468598,
+      "latency": {
+        "read": {
+          "samples": 2519,
+          "mean_ms": 38.31815218300913,
+          "p50_ms": 34.366633,
+          "p95_ms": 74.48319169999998,
+          "p99_ms": 104.09990832000001,
+          "max_ms": 135.784924
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 1,
+      "seconds": 3.0025548590001563,
+      "operations": 382,
+      "ops_per_second": 127.2249860331295,
+      "latency": {
+        "read": {
+          "samples": 382,
+          "mean_ms": 7.8533881335078535,
+          "p50_ms": 7.804552,
+          "p95_ms": 9.992679299999999,
+          "p99_ms": 11.64484196,
+          "max_ms": 12.229404
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 1,
+      "seconds": 3.015562875001706,
+      "operations": 123,
+      "ops_per_second": 40.788405050228114,
+      "latency": {
+        "read": {
+          "samples": 123,
+          "mean_ms": 24.513841520325204,
+          "p50_ms": 24.538352,
+          "p95_ms": 28.6749919,
+          "p99_ms": 30.47240078,
+          "max_ms": 31.025699
+        }
+      },
+      "server_cpu_seconds": 2.8571050000000042,
+      "server_cpu_ms_per_op": 23.228495934959383,
+      "server_cpu_cores_busy": 0.9474533009027006
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 1,
+      "seconds": 3.0144555659990147,
+      "operations": 226,
+      "ops_per_second": 74.97207872264715,
+      "latency": {
+        "read": {
+          "samples": 226,
+          "mean_ms": 13.331089946902654,
+          "p50_ms": 12.8058185,
+          "p95_ms": 18.974652250000002,
+          "p99_ms": 23.568181250000002,
+          "max_ms": 23.883636
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 4,
+      "seconds": 3.0848111680006696,
+      "operations": 125,
+      "ops_per_second": 40.52111886025591,
+      "latency": {
+        "read": {
+          "samples": 125,
+          "mean_ms": 98.064772776,
+          "p50_ms": 99.509672,
+          "p95_ms": 118.17164779999999,
+          "p99_ms": 132.78428796,
+          "max_ms": 132.837313
+        }
+      },
+      "server_cpu_seconds": 3.0088210000000046,
+      "server_cpu_ms_per_op": 24.070568000000037,
+      "server_cpu_cores_busy": 0.975366346961874
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 4,
+      "seconds": 3.0086225729992293,
+      "operations": 828,
+      "ops_per_second": 275.2089967784112,
+      "latency": {
+        "read": {
+          "samples": 828,
+          "mean_ms": 14.51599259178744,
+          "p50_ms": 14.0881325,
+          "p95_ms": 18.0414038,
+          "p99_ms": 22.853000420000015,
+          "max_ms": 27.041802
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 4,
+      "seconds": 3.0057618049995654,
+      "operations": 1269,
+      "ops_per_second": 422.1891428286958,
+      "latency": {
+        "read": {
+          "samples": 1269,
+          "mean_ms": 9.460402028368796,
+          "p50_ms": 9.327823,
+          "p95_ms": 11.6112814,
+          "p99_ms": 13.245530919999997,
+          "max_ms": 15.534861
+        }
+      }
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 16,
+      "seconds": 3.0424952110006416,
+      "operations": 1535,
+      "ops_per_second": 504.5201039100917,
+      "latency": {
+        "read": {
+          "samples": 1535,
+          "mean_ms": 31.468686960260584,
+          "p50_ms": 25.065858,
+          "p95_ms": 57.61509529999999,
+          "p99_ms": 82.05528816000003,
+          "max_ms": 111.505329
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 16,
+      "seconds": 3.028362528000798,
+      "operations": 2153,
+      "ops_per_second": 710.9452650047559,
+      "latency": {
+        "read": {
+          "samples": 2153,
+          "mean_ms": 22.38153733952624,
+          "p50_ms": 19.357295,
+          "p95_ms": 39.908970599999954,
+          "p99_ms": 58.975627680000024,
+          "max_ms": 118.598616
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 16,
+      "seconds": 2.9126724320012727,
+      "operations": 149,
+      "ops_per_second": 51.15576965090556,
+      "latency": {
+        "read": {
+          "samples": 149,
+          "mean_ms": 343.15139826174493,
+          "p50_ms": 332.251884,
+          "p95_ms": 587.1061842,
+          "p99_ms": 642.23342748,
+          "max_ms": 642.332665
+        }
+      },
+      "server_cpu_seconds": 3.1903589999999937,
+      "server_cpu_ms_per_op": 21.411805369127475,
+      "server_cpu_cores_busy": 1.0953373832731081
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 32,
+      "seconds": 3.057138149999446,
+      "operations": 2194,
+      "ops_per_second": 717.6646564043557,
+      "latency": {
+        "read": {
+          "samples": 2194,
+          "mean_ms": 43.995883751139466,
+          "p50_ms": 39.856443999999996,
+          "p95_ms": 88.41168579999999,
+          "p99_ms": 114.88360161000037,
+          "max_ms": 167.025295
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 32,
+      "seconds": 3.326919323000766,
+      "operations": 153,
+      "ops_per_second": 45.98849119731563,
+      "latency": {
+        "read": {
+          "samples": 153,
+          "mean_ms": 774.4495435490196,
+          "p50_ms": 630.052441,
+          "p95_ms": 1174.0094224,
+          "p99_ms": 1174.1690874800001,
+          "max_ms": 1210.769853
+        }
+      },
+      "server_cpu_seconds": 3.8527449999999988,
+      "server_cpu_ms_per_op": 25.18133986928104,
+      "server_cpu_cores_busy": 1.1580518269150442
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_janela_45min",
+      "clients": 32,
+      "seconds": 3.089840615000867,
+      "operations": 1269,
+      "ops_per_second": 410.7007959695824,
+      "latency": {
+        "read": {
+          "samples": 1269,
+          "mean_ms": 76.62084910638298,
+          "p50_ms": 73.413666,
+          "p95_ms": 148.98417919999997,
+          "p99_ms": 189.29601771999998,
+          "max_ms": 341.708359
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_local",
+      "clients": 1,
+      "seconds": 3.0172739980007464,
+      "operations": 112,
+      "ops_per_second": 37.11959870870577,
+      "latency": {
+        "read": {
+          "samples": 112,
+          "mean_ms": 26.9314641875,
+          "p50_ms": 27.127164,
+          "p95_ms": 32.68955745,
+          "p99_ms": 35.47087876,
+          "max_ms": 36.647789
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_local",
+      "clients": 1,
+      "seconds": 2.9998103069992794,
+      "operations": 3017,
+      "ops_per_second": 1005.7302599969781,
+      "latency": {
+        "read": {
+          "samples": 3017,
+          "mean_ms": 0.9898543291349022,
+          "p50_ms": 0.951594,
+          "p95_ms": 1.5809289999999996,
+          "p99_ms": 1.9907153200000014,
+          "max_ms": 3.002431
+        }
+      },
+      "server_cpu_seconds": 2.0358090000000004,
+      "server_cpu_ms_per_op": 0.6747792509115016,
+      "server_cpu_cores_busy": 0.6786459114597907
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_local",
+      "clients": 1,
+      "seconds": 3.000769106000007,
+      "operations": 2324,
+      "ops_per_second": 774.4681173080547,
+      "latency": {
+        "read": {
+          "samples": 2324,
+          "mean_ms": 1.287012393717728,
+          "p50_ms": 1.242416,
+          "p95_ms": 1.73711035,
+          "p99_ms": 2.1695144999999996,
+          "max_ms": 33.368715
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_local",
+      "clients": 4,
+      "seconds": 3.0003966570002376,
+      "operations": 5119,
+      "ops_per_second": 1706.107753472142,
+      "latency": {
+        "read": {
+          "samples": 5119,
+          "mean_ms": 2.339255054893534,
+          "p50_ms": 2.259399,
+          "p95_ms": 3.1329188999999977,
+          "p99_ms": 3.9148194999999997,
+          "max_ms": 6.04152
+        }
+      },
+      "server_cpu_seconds": 2.9000490000000028,
+      "server_cpu_ms_per_op": 0.5665264700136751,
+      "server_cpu_cores_busy": 0.966555203037534
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_local",
+      "clients": 4,
+      "seconds": 3.0013844260010956,
+      "operations": 7420,
+      "ops_per_second": 2472.192477484819,
+      "latency": {
+        "read": {
+          "samples": 7420,
+          "mean_ms": 1.6123477921832885,
+          "p50_ms": 1.5847305,
+          "p95_ms": 2.1927078499999983,
+          "p99_ms": 2.8718115099999992,
+          "max_ms": 34.106721
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_local",
+      "clients": 4,
+      "seconds": 3.024365455001316,
+      "operations": 425,
+      "ops_per_second": 140.52534534052037,
+      "latency": {
+        "read": {
+          "samples": 425,
+          "mean_ms": 28.436305854117645,
+          "p50_ms": 27.798538,
+          "p95_ms": 32.332461,
+          "p99_ms": 35.07082299999999,
+          "max_ms": 39.232319
+        }
+      }
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_local",
+      "clients": 16,
+      "seconds": 3.02979538100044,
+      "operations": 14407,
+      "ops_per_second": 4755.106595760536,
+      "latency": {
+        "read": {
+          "samples": 14407,
+          "mean_ms": 3.328621776011661,
+          "p50_ms": 2.300693,
+          "p95_ms": 7.889408199999997,
+          "p99_ms": 11.972316500000021,
+          "max_ms": 93.077192
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_local",
+      "clients": 16,
+      "seconds": 3.0508921560012823,
+      "operations": 731,
+      "ops_per_second": 239.60204511394494,
+      "latency": {
+        "read": {
+          "samples": 731,
+          "mean_ms": 66.28659143502051,
+          "p50_ms": 51.886008,
+          "p95_ms": 115.269924,
+          "p99_ms": 142.0638148000001,
+          "max_ms": 173.213872
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_local",
+      "clients": 16,
+      "seconds": 2.997214951999922,
+      "operations": 4954,
+      "ops_per_second": 1652.8677720276262,
+      "latency": {
+        "read": {
+          "samples": 4954,
+          "mean_ms": 9.699304073879693,
+          "p50_ms": 9.4704915,
+          "p95_ms": 12.33403259999999,
+          "p99_ms": 14.815336590000003,
+          "max_ms": 23.275915
+        }
+      },
+      "server_cpu_seconds": 2.882318000000005,
+      "server_cpu_ms_per_op": 0.5818163100524839,
+      "server_cpu_cores_busy": 0.9616654281257836
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_local",
+      "clients": 32,
+      "seconds": 3.125756004001232,
+      "operations": 698,
+      "ops_per_second": 223.30597753199575,
+      "latency": {
+        "read": {
+          "samples": 698,
+          "mean_ms": 140.64300739684813,
+          "p50_ms": 135.3781035,
+          "p95_ms": 267.4308246,
+          "p99_ms": 312.5592865599999,
+          "max_ms": 341.347448
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_local",
+      "clients": 32,
+      "seconds": 2.9926554699995904,
+      "operations": 4722,
+      "ops_per_second": 1577.862887103622,
+      "latency": {
+        "read": {
+          "samples": 4722,
+          "mean_ms": 20.363315373570522,
+          "p50_ms": 20.0426705,
+          "p95_ms": 28.2178282,
+          "p99_ms": 33.279316910000006,
+          "max_ms": 48.782597
+        }
+      },
+      "server_cpu_seconds": 2.857982,
+      "server_cpu_ms_per_op": 0.6052481999152901,
+      "server_cpu_cores_busy": 0.9549986721326097
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_local",
+      "clients": 32,
+      "seconds": 3.0278225669990206,
+      "operations": 13705,
+      "ops_per_second": 4526.355061017825,
+      "latency": {
+        "read": {
+          "samples": 13705,
+          "mean_ms": 7.010725520685881,
+          "p50_ms": 5.520865,
+          "p95_ms": 17.274867599999993,
+          "p99_ms": 25.676278479999937,
+          "max_ms": 66.300293
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 1,
+      "seconds": 3.0006255520002014,
+      "operations": 3957,
+      "ops_per_second": 1318.7250229747208,
+      "latency": {
+        "read": {
+          "samples": 3957,
+          "mean_ms": 0.7526297826636341,
+          "p50_ms": 0.741367,
+          "p95_ms": 1.1419631999999997,
+          "p99_ms": 1.65914084,
+          "max_ms": 22.275763
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 1,
+      "seconds": 2.99956748600016,
+      "operations": 20922,
+      "ops_per_second": 6975.00559585639,
+      "latency": {
+        "read": {
+          "samples": 20922,
+          "mean_ms": 0.14093538227702895,
+          "p50_ms": 0.090027,
+          "p95_ms": 0.3760893,
+          "p99_ms": 0.5137549200000009,
+          "max_ms": 1.774368
+        }
+      },
+      "server_cpu_seconds": 1.2257310000000103,
+      "server_cpu_ms_per_op": 0.05858574706051096,
+      "server_cpu_cores_busy": 0.40863591358449103
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 1,
+      "seconds": 3.0003211660005036,
+      "operations": 7304,
+      "ops_per_second": 2434.4060505150514,
+      "latency": {
+        "read": {
+          "samples": 7304,
+          "mean_ms": 0.4066698361171961,
+          "p50_ms": 0.329688,
+          "p95_ms": 0.8539775499999994,
+          "p99_ms": 1.3455097000000018,
+          "max_ms": 24.14571
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 4,
+      "seconds": 2.9994217889998254,
+      "operations": 61035,
+      "ops_per_second": 20348.921990178806,
+      "latency": {
+        "read": {
+          "samples": 61035,
+          "mean_ms": 0.19357466476611782,
+          "p50_ms": 0.16508,
+          "p95_ms": 0.37708559999999985,
+          "p99_ms": 0.5704348199999986,
+          "max_ms": 3.328693
+        }
+      },
+      "server_cpu_seconds": 2.507532999999995,
+      "server_cpu_ms_per_op": 0.04108352584582608,
+      "server_cpu_cores_busy": 0.8360054625182097
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 4,
+      "seconds": 3.0018108019994543,
+      "operations": 21649,
+      "ops_per_second": 7211.980177291645,
+      "latency": {
+        "read": {
+          "samples": 21649,
+          "mean_ms": 0.5484538477065916,
+          "p50_ms": 0.544376,
+          "p95_ms": 0.9192672,
+          "p99_ms": 1.3224109600000014,
+          "max_ms": 32.102736
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 4,
+      "seconds": 3.0014856079997116,
+      "operations": 13959,
+      "ops_per_second": 4650.696962462777,
+      "latency": {
+        "read": {
+          "samples": 13959,
+          "mean_ms": 0.8532472862669246,
+          "p50_ms": 0.842792,
+          "p95_ms": 1.2853455999999996,
+          "p99_ms": 2.04198076,
+          "max_ms": 27.766888
+        }
+      }
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 16,
+      "seconds": 3.0160161959993275,
+      "operations": 42133,
+      "ops_per_second": 13969.75256826817,
+      "latency": {
+        "read": {
+          "samples": 42133,
+          "mean_ms": 1.131011261030546,
+          "p50_ms": 0.744403,
+          "p95_ms": 2.792910400000001,
+          "p99_ms": 4.780519280000002,
+          "max_ms": 124.298317
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 16,
+      "seconds": 3.009006985999804,
+      "operations": 23915,
+      "ops_per_second": 7947.804744645268,
+      "latency": {
+        "read": {
+          "samples": 23915,
+          "mean_ms": 1.9990431060840477,
+          "p50_ms": 1.265183,
+          "p95_ms": 5.0904923,
+          "p99_ms": 8.560488160000011,
+          "max_ms": 106.651064
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 16,
+      "seconds": 2.9995960279993596,
+      "operations": 63749,
+      "ops_per_second": 21252.5284754823,
+      "latency": {
+        "read": {
+          "samples": 63749,
+          "mean_ms": 0.7477398396053271,
+          "p50_ms": 0.719039,
+          "p95_ms": 1.0057099999999999,
+          "p99_ms": 1.4191693599999977,
+          "max_ms": 5.043993
+        }
+      },
+      "server_cpu_seconds": 2.6680339999999916,
+      "server_cpu_ms_per_op": 0.041852170230121125,
+      "server_cpu_cores_busy": 0.8894644395763819
+    },
+    {
+      "variant": "postgres",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 32,
+      "seconds": 3.04321820199948,
+      "operations": 28482,
+      "ops_per_second": 9359.171150227257,
+      "latency": {
+        "read": {
+          "samples": 28482,
+          "mean_ms": 3.369678235446949,
+          "p50_ms": 2.629069,
+          "p95_ms": 8.567941449999996,
+          "p99_ms": 14.00035577999995,
+          "max_ms": 111.262959
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 32,
+      "seconds": 3.0045669709998037,
+      "operations": 52219,
+      "ops_per_second": 17379.875537480042,
+      "latency": {
+        "read": {
+          "samples": 52219,
+          "mean_ms": 1.8309631303357017,
+          "p50_ms": 1.778066,
+          "p95_ms": 2.7347005,
+          "p99_ms": 3.53320446,
+          "max_ms": 11.835778
+        }
+      },
+      "server_cpu_seconds": 2.514604999999989,
+      "server_cpu_ms_per_op": 0.04815498190313849,
+      "server_cpu_cores_busy": 0.8369275919861509
+    },
+    {
+      "variant": "postgres_materialized",
+      "operation": "Q3_resumo_1_sensor",
+      "clients": 32,
+      "seconds": 3.1031812689998333,
+      "operations": 24728,
+      "ops_per_second": 7968.596693666537,
+      "latency": {
+        "read": {
+          "samples": 24728,
+          "mean_ms": 3.889134853121967,
+          "p50_ms": 2.794705,
+          "p95_ms": 10.245895099999956,
+          "p99_ms": 16.995095529999997,
+          "max_ms": 540.049552
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "W_crud",
+      "clients": 1,
+      "seconds": 3.002463031998559,
+      "operations": 1090,
+      "ops_per_second": 363.03527749830533,
+      "latency": {
+        "create": {
+          "samples": 1090,
+          "mean_ms": 0.9926817220183487,
+          "p50_ms": 0.9703470000000001,
+          "p95_ms": 1.5272488499999992,
+          "p99_ms": 2.1896823399999983,
+          "max_ms": 3.08899
+        },
+        "update": {
+          "samples": 1090,
+          "mean_ms": 0.9584060146788991,
+          "p50_ms": 0.9479195,
+          "p95_ms": 1.4207246999999998,
+          "p99_ms": 2.2478827799999985,
+          "max_ms": 3.1306
+        },
+        "delete": {
+          "samples": 1090,
+          "mean_ms": 0.7890460688073394,
+          "p50_ms": 0.7790790000000001,
+          "p95_ms": 1.11501305,
+          "p99_ms": 1.8424647999999988,
+          "max_ms": 2.765335
+        }
+      }
+    },
+    {
+      "variant": "postgres_async",
+      "operation": "W_crud",
+      "clients": 1,
+      "seconds": 3.0018505930001993,
+      "operations": 2862,
+      "ops_per_second": 953.411874219754,
+      "latency": {
+        "create": {
+          "samples": 2862,
+          "mean_ms": 0.36620498113207545,
+          "p50_ms": 0.296075,
+          "p95_ms": 0.7323037,
+          "p99_ms": 1.3390965499999987,
+          "max_ms": 3.521148
+        },
+        "update": {
+          "samples": 2862,
+          "mean_ms": 0.39094796645702307,
+          "p50_ms": 0.3278235,
+          "p95_ms": 0.7910740499999999,
+          "p99_ms": 1.4494321199999933,
+          "max_ms": 3.967841
+        },
+        "delete": {
+          "samples": 2862,
+          "mean_ms": 0.28258281586303285,
+          "p50_ms": 0.20094250000000002,
+          "p95_ms": 0.6105658499999999,
+          "p99_ms": 1.2553518299999986,
+          "max_ms": 5.091294
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "W_crud",
+      "clients": 1,
+      "seconds": 2.999562467000942,
+      "operations": 3904,
+      "ops_per_second": 1301.5231531095078,
+      "latency": {
+        "create": {
+          "samples": 3904,
+          "mean_ms": 0.2499184305840164,
+          "p50_ms": 0.157362,
+          "p95_ms": 0.6114520999999998,
+          "p99_ms": 0.7696031899999995,
+          "max_ms": 1.945738
+        },
+        "update": {
+          "samples": 3904,
+          "mean_ms": 0.27606704226434425,
+          "p50_ms": 0.17180299999999998,
+          "p95_ms": 0.6702135,
+          "p99_ms": 0.8540720999999996,
+          "max_ms": 1.890351
+        },
+        "delete": {
+          "samples": 3904,
+          "mean_ms": 0.23507399385245903,
+          "p50_ms": 0.139993,
+          "p95_ms": 0.58320205,
+          "p99_ms": 0.7571486899999995,
+          "max_ms": 2.581251
+        }
+      },
+      "server_cpu_seconds": 1.4575509999999952,
+      "server_cpu_ms_per_op": 0.3733481045081955,
+      "server_cpu_cores_busy": 0.4859212021869646
+    },
+    {
+      "variant": "postgres_async",
+      "operation": "W_crud",
+      "clients": 4,
+      "seconds": 3.0009300359997724,
+      "operations": 7881,
+      "ops_per_second": 2626.185850872199,
+      "latency": {
+        "create": {
+          "samples": 7881,
+          "mean_ms": 0.5276191946453496,
+          "p50_ms": 0.514257,
+          "p95_ms": 0.833398,
+          "p99_ms": 1.2533215999999998,
+          "max_ms": 3.697978
+        },
+        "update": {
+          "samples": 7881,
+          "mean_ms": 0.5712722084760817,
+          "p50_ms": 0.554519,
+          "p95_ms": 0.924622,
+          "p99_ms": 1.437129799999999,
+          "max_ms": 4.059207
+        },
+        "delete": {
+          "samples": 7881,
+          "mean_ms": 0.4105856662860043,
+          "p50_ms": 0.401137,
+          "p95_ms": 0.698209,
+          "p99_ms": 1.0853173999999994,
+          "max_ms": 3.63875
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "W_crud",
+      "clients": 4,
+      "seconds": 2.999493841000003,
+      "operations": 10367,
+      "ops_per_second": 3456.2498039815077,
+      "latency": {
+        "create": {
+          "samples": 10367,
+          "mean_ms": 0.3800507632873541,
+          "p50_ms": 0.314668,
+          "p95_ms": 0.7696715,
+          "p99_ms": 1.1496999800000003,
+          "max_ms": 16.031234
+        },
+        "update": {
+          "samples": 10367,
+          "mean_ms": 0.4021840940484229,
+          "p50_ms": 0.329283,
+          "p95_ms": 0.7967373999999999,
+          "p99_ms": 1.16306296,
+          "max_ms": 16.124133
+        },
+        "delete": {
+          "samples": 10367,
+          "mean_ms": 0.36655612028552137,
+          "p50_ms": 0.299951,
+          "p95_ms": 0.7456523999999997,
+          "p99_ms": 1.0717614600000005,
+          "max_ms": 16.117868
+        }
+      },
+      "server_cpu_seconds": 2.611405999999988,
+      "server_cpu_ms_per_op": 0.2518960162052656,
+      "server_cpu_cores_busy": 0.8706155566331718
+    },
+    {
+      "variant": "postgres",
+      "operation": "W_crud",
+      "clients": 4,
+      "seconds": 3.0026374280005257,
+      "operations": 3596,
+      "ops_per_second": 1197.6137932825936,
+      "latency": {
+        "create": {
+          "samples": 3596,
+          "mean_ms": 1.136297978865406,
+          "p50_ms": 1.0305,
+          "p95_ms": 1.88651825,
+          "p99_ms": 3.2792003000000056,
+          "max_ms": 10.699508
+        },
+        "update": {
+          "samples": 3596,
+          "mean_ms": 1.1661168350945497,
+          "p50_ms": 1.056965,
+          "p95_ms": 1.936669,
+          "p99_ms": 3.6482849500000163,
+          "max_ms": 7.984652
+        },
+        "delete": {
+          "samples": 3596,
+          "mean_ms": 1.020720407397108,
+          "p50_ms": 0.9236265,
+          "p95_ms": 1.74500925,
+          "p99_ms": 3.201627100000002,
+          "max_ms": 10.014041
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "W_crud",
+      "clients": 16,
+      "seconds": 3.002678159000425,
+      "operations": 12754,
+      "ops_per_second": 4247.541469527902,
+      "latency": {
+        "create": {
+          "samples": 12754,
+          "mean_ms": 1.2145095540222675,
+          "p50_ms": 1.144161,
+          "p95_ms": 1.8177353499999993,
+          "p99_ms": 2.486981629999998,
+          "max_ms": 5.004709
+        },
+        "update": {
+          "samples": 12754,
+          "mean_ms": 1.2884021750039205,
+          "p50_ms": 1.2158905,
+          "p95_ms": 1.9083672999999988,
+          "p99_ms": 2.610362269999997,
+          "max_ms": 5.089501
+        },
+        "delete": {
+          "samples": 12754,
+          "mean_ms": 1.2501761245883645,
+          "p50_ms": 1.178087,
+          "p95_ms": 1.8686370499999991,
+          "p99_ms": 2.51927422,
+          "max_ms": 5.051045
+        }
+      },
+      "server_cpu_seconds": 2.756147999999996,
+      "server_cpu_ms_per_op": 0.21610067429825905,
+      "server_cpu_cores_busy": 0.9178965756747979
+    },
+    {
+      "variant": "postgres",
+      "operation": "W_crud",
+      "clients": 16,
+      "seconds": 3.015888662999714,
+      "operations": 12633,
+      "ops_per_second": 4188.815109452599,
+      "latency": {
+        "create": {
+          "samples": 12633,
+          "mean_ms": 1.2978149499722949,
+          "p50_ms": 1.234802,
+          "p95_ms": 1.8756367999999999,
+          "p99_ms": 2.4353324,
+          "max_ms": 19.019357
+        },
+        "update": {
+          "samples": 12633,
+          "mean_ms": 1.3162718180163067,
+          "p50_ms": 1.251234,
+          "p95_ms": 1.9034697999999999,
+          "p99_ms": 2.495846040000001,
+          "max_ms": 10.004062
+        },
+        "delete": {
+          "samples": 12633,
+          "mean_ms": 1.1759055810179688,
+          "p50_ms": 1.112396,
+          "p95_ms": 1.7285658,
+          "p99_ms": 2.3489564800000005,
+          "max_ms": 9.212422
+        }
+      }
+    },
+    {
+      "variant": "postgres_async",
+      "operation": "W_crud",
+      "clients": 16,
+      "seconds": 3.0076614629997493,
+      "operations": 18319,
+      "ops_per_second": 6090.778575102396,
+      "latency": {
+        "create": {
+          "samples": 18319,
+          "mean_ms": 0.9038537732408976,
+          "p50_ms": 0.6617,
+          "p95_ms": 2.1520411999999998,
+          "p99_ms": 4.09495234,
+          "max_ms": 17.249918
+        },
+        "update": {
+          "samples": 18319,
+          "mean_ms": 0.9341500173044381,
+          "p50_ms": 0.669793,
+          "p95_ms": 2.1909699999999983,
+          "p99_ms": 4.014588959999991,
+          "max_ms": 16.216521
+        },
+        "delete": {
+          "samples": 18319,
+          "mean_ms": 0.7680463935804356,
+          "p50_ms": 0.508303,
+          "p95_ms": 1.9255922999999993,
+          "p99_ms": 3.529189519999999,
+          "max_ms": 10.359157
+        }
+      }
+    },
+    {
+      "variant": "postgres",
+      "operation": "W_crud",
+      "clients": 32,
+      "seconds": 3.02796820399999,
+      "operations": 12034,
+      "ops_per_second": 3974.2821553089334,
+      "latency": {
+        "create": {
+          "samples": 12034,
+          "mean_ms": 2.740476262340037,
+          "p50_ms": 2.39595,
+          "p95_ms": 4.5586874,
+          "p99_ms": 7.26647437,
+          "max_ms": 37.034083
+        },
+        "update": {
+          "samples": 12034,
+          "mean_ms": 2.7392688254113344,
+          "p50_ms": 2.4199859999999997,
+          "p95_ms": 4.4916611500000005,
+          "p99_ms": 7.32475786,
+          "max_ms": 36.686223
+        },
+        "delete": {
+          "samples": 12034,
+          "mean_ms": 2.501652876682732,
+          "p50_ms": 2.190918,
+          "p95_ms": 4.1054643,
+          "p99_ms": 6.854225520000002,
+          "max_ms": 36.566937
+        }
+      }
+    },
+    {
+      "variant": "postgres_async",
+      "operation": "W_crud",
+      "clients": 32,
+      "seconds": 3.0335904179992212,
+      "operations": 16972,
+      "ops_per_second": 5594.6906673029835,
+      "latency": {
+        "create": {
+          "samples": 16972,
+          "mean_ms": 1.9552985915036531,
+          "p50_ms": 1.5754955,
+          "p95_ms": 4.861753649999999,
+          "p99_ms": 7.816752420000001,
+          "max_ms": 28.437897
+        },
+        "update": {
+          "samples": 16972,
+          "mean_ms": 1.9458782849988217,
+          "p50_ms": 1.5934249999999999,
+          "p95_ms": 4.596857749999998,
+          "p99_ms": 7.620309170000002,
+          "max_ms": 26.320101
+        },
+        "delete": {
+          "samples": 16972,
+          "mean_ms": 1.7434564056681592,
+          "p50_ms": 1.4918200000000001,
+          "p95_ms": 4.0983832999999965,
+          "p99_ms": 6.57322119000001,
+          "max_ms": 23.30545
+        }
+      }
+    },
+    {
+      "variant": "redis_optimized",
+      "operation": "W_crud",
+      "clients": 32,
+      "seconds": 3.0130809959991893,
+      "operations": 12206,
+      "ops_per_second": 4051.002948877676,
+      "latency": {
+        "create": {
+          "samples": 12206,
+          "mean_ms": 2.6215238031296084,
+          "p50_ms": 2.50253,
+          "p95_ms": 3.8870964999999997,
+          "p99_ms": 5.177863050000012,
+          "max_ms": 10.527696
+        },
+        "update": {
+          "samples": 12206,
+          "mean_ms": 2.6416439358512207,
+          "p50_ms": 2.547199,
+          "p95_ms": 3.9095079999999998,
+          "p99_ms": 5.561157300000001,
+          "max_ms": 10.573669
+        },
+        "delete": {
+          "samples": 12206,
+          "mean_ms": 2.60345769424873,
+          "p50_ms": 2.50296,
+          "p95_ms": 3.856182,
+          "p99_ms": 5.404653200000002,
+          "max_ms": 16.414469
+        }
+      },
+      "server_cpu_seconds": 2.6544389999999964,
+      "server_cpu_ms_per_op": 0.21747001474684555,
+      "server_cpu_cores_busy": 0.8809716710319428
+    }
+  ],
+  "method": "Clientes em processos separados, carga fechada sem think time, tempo fixo por célula, ordem de variantes rotacionada por nível, respostas conferidas antes da medição. Latência medida no cliente (execução + rede + desserialização), sem HTTP."
+}

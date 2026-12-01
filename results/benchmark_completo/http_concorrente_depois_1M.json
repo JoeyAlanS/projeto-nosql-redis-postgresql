@@ -1,0 +1,123 @@
+{
+  "executed_at": "2026-12-01T14:36:13.311439+00:00",
+  "records": 1000000,
+  "dataset_sha256": "519f2a3fceac765890289c51876e3be1980ff8c03d9f74d9768beb84a264369f",
+  "operation": "GET /api/readings/{id}?source=...",
+  "model": "Carga fechada, sem think time; cada cliente espera a resposta antes da próxima requisição",
+  "measurement": "HTTP completo: conexão HTTP, FastAPI, conexão ao banco, consulta e resposta JSON; sem reutilização intencional de conexões HTTP",
+  "scope": "Consulta por ID; não mede escrita concorrente nem resumo Q3 concorrente",
+  "order": "Alternada por nível: PostgreSQL/Redis no primeiro nível; Redis/PostgreSQL no seguinte",
+  "ids": "Sequência determinística distribuída por toda a faixa, igual nas duas fontes",
+  "warmup_requests_per_source": 10,
+  "requests_per_source_per_level": 1200,
+  "clients": [
+    1,
+    4,
+    16,
+    32
+  ],
+  "metrics": [
+    {
+      "source": "postgres",
+      "concurrency": 1,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.9751462360000005,
+      "requests_per_second": 607.5499515571057,
+      "successful_requests_per_second": 607.5499515571057,
+      "median_ms": 1.5999435000000002,
+      "p95_ms": 2.1339114999999995
+    },
+    {
+      "source": "redis",
+      "concurrency": 1,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.9345629049998934,
+      "requests_per_second": 620.2951565434189,
+      "successful_requests_per_second": 620.2951565434189,
+      "median_ms": 1.4958015,
+      "p95_ms": 2.2986221999999996
+    },
+    {
+      "source": "redis",
+      "concurrency": 4,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.4336421959997097,
+      "requests_per_second": 837.0289346591212,
+      "successful_requests_per_second": 837.0289346591212,
+      "median_ms": 4.49459,
+      "p95_ms": 7.540578449999999
+    },
+    {
+      "source": "postgres",
+      "concurrency": 4,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.4983223300000645,
+      "requests_per_second": 800.8957591921815,
+      "successful_requests_per_second": 800.8957591921815,
+      "median_ms": 4.6116945000000005,
+      "p95_ms": 7.719587299999999
+    },
+    {
+      "source": "postgres",
+      "concurrency": 16,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.2761832839996714,
+      "requests_per_second": 940.3038067064268,
+      "successful_requests_per_second": 940.3038067064268,
+      "median_ms": 16.684496000000003,
+      "p95_ms": 23.612206699999998
+    },
+    {
+      "source": "redis",
+      "concurrency": 16,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.1265530710002167,
+      "requests_per_second": 1065.1961553258852,
+      "successful_requests_per_second": 1065.1961553258852,
+      "median_ms": 14.367459,
+      "p95_ms": 20.338060849999994
+    },
+    {
+      "source": "redis",
+      "concurrency": 32,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.2917292690003706,
+      "requests_per_second": 928.987233469319,
+      "successful_requests_per_second": 928.987233469319,
+      "median_ms": 33.4531085,
+      "p95_ms": 50.35920444999999
+    },
+    {
+      "source": "postgres",
+      "concurrency": 32,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.356859233999785,
+      "requests_per_second": 884.3953520975118,
+      "successful_requests_per_second": 884.3953520975118,
+      "median_ms": 35.040751,
+      "p95_ms": 48.0058273
+    }
+  ],
+  "code_sha256": {
+    "app/main.py": "89c36b63b3d8e558a7c77f1c417e409300eec83280da74bc34e918ca44e118e2",
+    "app/store.py": "7994559fd264a470764e3d53d636aae6fa1180f98f58bf34817fda89c6a5d360",
+    "scripts/concurrent_load.py": "1d402eed5bd7e2fd80ae241f83b8f58f41bae3a10def8938f8bae679b1c1dbe8"
+  },
+  "all_responses_valid": true
+}

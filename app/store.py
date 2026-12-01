@@ -1,6 +1,8 @@
 """Mesmo contrato lógico, representações físicas próprias para cada SGBD."""
+import atexit
 import json
 import os
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -21,12 +23,73 @@ LOCATIONS = ["Laboratório", "Biblioteca", "Auditório", "Bloco A", "Bloco B",
 ROOT = Path(__file__).resolve().parents[1]
 
 
+DEFAULT_DATABASE_URL = "postgresql://iot:iot_local_academico@localhost:55432/iot"
+DEFAULT_REDIS_URL = "redis://localhost:56379/0"
+# Mesmo limite de conexões simultâneas para os dois bancos na API.
+POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "16"))
+LOCATION_INDEX_READY = "iot:sensors:by_location:ready"
+
+
+def location_key(location):
+    return f"iot:sensors:location:{location}"
+
+
 def pg_connect():
-    return psycopg.connect(os.getenv("DATABASE_URL", "postgresql://iot:iot_local_academico@localhost:55432/iot"), row_factory=dict_row)
+    """Conexão avulsa (scripts, testes). A API usa ``pg_pool()``."""
+    return psycopg.connect(os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL), row_factory=dict_row)
 
 
 def redis_connect():
-    return redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:56379/0"), decode_responses=True)
+    """Conexão avulsa (scripts, testes). A API usa ``redis_pooled()``."""
+    return redis.Redis.from_url(os.getenv("REDIS_URL", DEFAULT_REDIS_URL), decode_responses=True)
+
+
+_pools = {}
+_pools_lock = threading.Lock()
+
+
+def _pool(kind, factory):
+    # Chave inclui o PID: após fork, cada processo cria seus próprios pools.
+    key = (kind, os.getpid())
+    pool = _pools.get(key)
+    if pool is None:
+        with _pools_lock:
+            pool = _pools.get(key)
+            if pool is None:
+                pool = _pools[key] = factory()
+    return pool
+
+
+def close_pools():
+    """Fecha os pools do processo atual (encerramento da API e dos scripts)."""
+    with _pools_lock:
+        for (kind, pid), pool in list(_pools.items()):
+            if pid != os.getpid():
+                continue
+            if kind == "pg":
+                pool.close()
+            else:
+                pool.disconnect()
+            del _pools[(kind, pid)]
+
+
+atexit.register(close_pools)
+
+
+def pg_pool():
+    """Pool PostgreSQL reutilizado entre requisições (mesmo tamanho do Redis)."""
+    from psycopg_pool import ConnectionPool
+    return _pool("pg", lambda: ConnectionPool(
+        os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL), min_size=1, max_size=POOL_SIZE,
+        kwargs={"row_factory": dict_row}, open=True, timeout=30, name="iot-postgres"))
+
+
+def redis_pooled():
+    """Cliente Redis sobre pool bloqueante com o mesmo limite do PostgreSQL."""
+    pool = _pool("redis", lambda: redis.BlockingConnectionPool.from_url(
+        os.getenv("REDIS_URL", DEFAULT_REDIS_URL), decode_responses=True,
+        max_connections=POOL_SIZE, timeout=30))
+    return redis.Redis(connection_pool=pool)
 
 
 def normalized(row):
@@ -215,9 +278,16 @@ class RedisStore:
                 for r in rows if location is None or r["location"] == location]
 
     def sensor_ids(self, location=None):
-        ids = sorted(map(int, self.conn.smembers('iot:sensors')))
         if location is None:
-            return ids
+            return sorted(map(int, self.conn.smembers('iot:sensors')))
+        # Índice secundário por local (um SMEMBERS); sem ele, lê só o campo location.
+        with self.conn.pipeline(transaction=False) as p:
+            p.exists(LOCATION_INDEX_READY)
+            p.smembers(location_key(location))
+            ready, members = p.execute()
+        if ready:
+            return sorted(map(int, members))
+        ids = sorted(map(int, self.conn.smembers('iot:sensors')))
         with self.conn.pipeline(transaction=False) as p:
             for sid in ids:
                 p.hget(f'iot:sensor:{sid}', 'location')
@@ -231,14 +301,13 @@ class RedisStore:
         if self.optimized:
             rows = self.conn.execute_command('ZRANGE', f'{opt.PREFIX}:sensor:{sensor_id}:full',
                                              start, end, 'BYSCORE', 'LIMIT', 0, limit)
-            return [opt.unpack(row) for row in rows]
+            return opt.unpack_many(rows)
         rows = self._history(keys=[f"iot:sensor:{sensor_id}:readings"], args=[start, end, limit])
         return [dict(zip(FIELDS, map(int, row))) for row in rows]
 
     def summary(self, sensor_ids, start, end):
         if self.optimized:
-            values = self._optimized_summary(keys=[f'{opt.PREFIX}:sensor:{sid}' for sid in sorted(set(sensor_ids))],
-                                             args=[start, end])
+            values = self._optimized_summary(args=[start, end, *sorted(set(sensor_ids))])
             return dict(zip(opt.SUMMARY_FIELDS, [int(v) if v is not None else None for v in values]))
         values = self._summary(keys=[f"iot:sensor:{sid}:readings" for sid in sensor_ids], args=[start, end])
         keys = ("count", "sensors", "temperature_sum", "humidity_sum", "alerts", "minimum", "maximum")
@@ -273,11 +342,12 @@ class RedisStore:
 
 @contextmanager
 def store(source, redis_mode='auto'):
+    # Conexões reutilizadas pelos dois bancos: o pool PostgreSQL confirma a
+    # transação ao devolver a conexão (ou desfaz em erro), como antes.
     if source == "postgres":
-        with pg_connect() as c:
+        with pg_pool().connection() as c:
             yield PostgresStore(c)
     elif source == "redis":
-        with redis_connect() as c:
-            yield RedisStore(c, optimized={'auto': None, 'baseline': False, 'optimized': True}[redis_mode])
+        yield RedisStore(redis_pooled(), optimized={'auto': None, 'baseline': False, 'optimized': True}[redis_mode])
     else:
         raise Invalid("Fonte deve ser postgres ou redis")

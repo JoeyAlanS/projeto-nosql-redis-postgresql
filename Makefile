@@ -2,7 +2,7 @@
 PYTHON_GRAFICOS ?= .venv-graficos/bin/python
 .NOTPARALLEL: all check
 .PHONY: otimizar-redis benchmark-otimizado test-otimizacao timeseries graficos-otimizacao
-.PHONY: diagnostico
+.PHONY: diagnostico benchmark-completo graficos-benchmark-completo
 otimizar-redis:
 	docker compose exec -T app python -m scripts.optimize_redis
 benchmark-otimizado:
@@ -13,6 +13,11 @@ timeseries:
 	docker compose exec -T app python -m scripts.experiment_timeseries
 graficos-otimizacao:
 	$(PYTHON_GRAFICOS) -m scripts.plot_optimized
+benchmark-completo:
+	docker compose exec -T app python -m scripts.benchmark_completo --clients 1 4 16 32 --seconds 3 --label $${LABEL:-execucao}
+	docker compose exec -T app python -m scripts.compare_benchmark_completo results/benchmark_completo/$${LABEL:-execucao}.json
+graficos-benchmark-completo:
+	$(PYTHON_GRAFICOS) -m scripts.plot_benchmark_completo
 diagnostico:
 	docker compose exec -T app python -m scripts.diagnose_latency --output results/diagnostico/reproducao
 up:

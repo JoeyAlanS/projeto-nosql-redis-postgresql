@@ -1,5 +1,6 @@
 import json
 import time
+from contextlib import asynccontextmanager
 from fastapi.responses import JSONResponse
 from typing import Annotated, Literal
 
@@ -9,9 +10,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.store import (Busy, Conflict, Invalid, Missing, ROOT, MAX_READING_ID, MAX_SENSOR_ID,
-                       MAX_TIMESTAMP, pg_connect, redis_connect, store)
+                       MAX_TIMESTAMP, close_pools, pg_connect, pg_pool, redis_connect, redis_pooled, store)
 
-app = FastAPI(title="Observatório IoT: PostgreSQL e Redis", version="1.0.0")
+@asynccontextmanager
+async def lifespan(_app):
+    yield
+    close_pools()  # devolve as conexões dos dois bancos ao encerrar
+
+
+app = FastAPI(title="Observatório IoT: PostgreSQL e Redis", version="1.0.0", lifespan=lifespan)
 Source = Literal["postgres", "redis"]
 Operation = Literal["point", "history", "summary"]
 RedisMode = Literal['auto', 'baseline', 'optimized']
@@ -29,9 +36,9 @@ class Reading(BaseModel):
 @app.get("/api/health")
 def health():
     try:
-        with pg_connect() as p, redis_connect() as r:
+        with pg_pool().connection() as p:
             p.execute("SELECT 1")
-            r.ping()
+        redis_pooled().ping()
         return {"postgres": "ok", "redis": "ok"}
     except Exception as e:
         raise HTTPException(503, "Banco indisponível. Confira docker compose logs.") from e
@@ -104,8 +111,8 @@ def busy_handler(request, exc):
 
 @app.get('/api/optimization')
 def optimization():
-    with redis_connect() as rd:
-        state = rd.get('iot:opt:v1:state') or 'not_built'
+    from app.redis_optimized import STATE
+    state = redis_pooled().get(STATE) or 'not_built'
     paths = [ROOT/'results/otimizacao/benchmark.json', ROOT/'results/escala/5000000/otimizacao/benchmark.json']
     return {'state':state,'scenarios':[json.loads(p.read_text()) for p in paths if p.exists()]}
 

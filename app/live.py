@@ -1,6 +1,6 @@
 """Estado operacional: leituras diretas e manutenção incremental de dois escopos."""
 from contextlib import contextmanager
-from app.store import pg_connect, redis_connect, Busy, Invalid, ROOT
+from app.store import pg_connect, pg_pool, redis_connect, redis_pooled, Busy, Invalid, ROOT
 
 PREFIX='iot:live:v1'
 STATE=PREFIX+':status'
@@ -117,7 +117,7 @@ class PostgresLive:
 @contextmanager
 def live_store(source):
     if source=='redis':
-        with redis_connect() as c:yield RedisLive(c)
+        yield RedisLive(redis_pooled())
     elif source=='postgres':
-        with pg_connect() as c:yield PostgresLive(c)
+        with pg_pool().connection() as c:yield PostgresLive(c)
     else:raise Invalid('Fonte inválida')

@@ -8,6 +8,7 @@ import statistics
 import time
 from datetime import datetime, timezone
 
+from app import redis_optimized as opt
 from app.store import ROOT, PostgresStore, RedisStore, pg_connect, redis_connect
 from app.postgres_rollup import PostgresRollupStore, prepare, SUMMARY
 from scripts.benchmark import percentile
@@ -26,7 +27,7 @@ def main():
     raw, queries = [], []
     with pg_connect() as pg, redis_connect() as rd:
         pg.autocommit = True
-        build = json.loads(rd.get('iot:opt:v1:manifest') or '{}')
+        build = json.loads(rd.get(opt.PREFIX + ':manifest') or '{}')
         assert build.get('all_records_compared_to_postgres') and build['records'] == load['records']
         assert pg.execute('SELECT count(*) AS n FROM readings').fetchone()['n'] == load['records']
         t = time.perf_counter(); prepare(pg); preparation = time.perf_counter()-t

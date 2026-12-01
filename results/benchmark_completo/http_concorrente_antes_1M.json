@@ -1,0 +1,123 @@
+{
+  "executed_at": "2026-12-01T14:10:32.095663+00:00",
+  "records": 1000000,
+  "dataset_sha256": "519f2a3fceac765890289c51876e3be1980ff8c03d9f74d9768beb84a264369f",
+  "operation": "GET /api/readings/{id}?source=...",
+  "model": "Carga fechada, sem think time; cada cliente espera a resposta antes da próxima requisição",
+  "measurement": "HTTP completo: conexão HTTP, FastAPI, conexão ao banco, consulta e resposta JSON; sem reutilização intencional de conexões HTTP",
+  "scope": "Consulta por ID; não mede escrita concorrente nem resumo Q3 concorrente",
+  "order": "Alternada por nível: PostgreSQL/Redis no primeiro nível; Redis/PostgreSQL no seguinte",
+  "ids": "Sequência determinística distribuída por toda a faixa, igual nas duas fontes",
+  "warmup_requests_per_source": 10,
+  "requests_per_source_per_level": 1200,
+  "clients": [
+    1,
+    4,
+    16,
+    32
+  ],
+  "metrics": [
+    {
+      "source": "postgres",
+      "concurrency": 1,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 6.499741732999951,
+      "requests_per_second": 184.62272030094047,
+      "successful_requests_per_second": 184.62272030094047,
+      "median_ms": 5.180295,
+      "p95_ms": 7.4035801
+    },
+    {
+      "source": "redis",
+      "concurrency": 1,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 2.331153730999972,
+      "requests_per_second": 514.7665656032251,
+      "successful_requests_per_second": 514.7665656032251,
+      "median_ms": 1.92509,
+      "p95_ms": 2.5546539
+    },
+    {
+      "source": "redis",
+      "concurrency": 4,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.8896949600000426,
+      "requests_per_second": 635.023125637152,
+      "successful_requests_per_second": 635.023125637152,
+      "median_ms": 6.1403324999999995,
+      "p95_ms": 9.392935799999998
+    },
+    {
+      "source": "postgres",
+      "concurrency": 4,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 4.081476872999929,
+      "requests_per_second": 294.01122126608726,
+      "successful_requests_per_second": 294.01122126608726,
+      "median_ms": 13.099810999999999,
+      "p95_ms": 20.8302157
+    },
+    {
+      "source": "postgres",
+      "concurrency": 16,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 3.9290950759999532,
+      "requests_per_second": 305.4138362112809,
+      "successful_requests_per_second": 305.4138362112809,
+      "median_ms": 47.926135,
+      "p95_ms": 87.24656609999998
+    },
+    {
+      "source": "redis",
+      "concurrency": 16,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.8586832940000022,
+      "requests_per_second": 645.6183277020397,
+      "successful_requests_per_second": 645.6183277020397,
+      "median_ms": 24.0104145,
+      "p95_ms": 34.89387649999999
+    },
+    {
+      "source": "redis",
+      "concurrency": 32,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 1.679039137000018,
+      "requests_per_second": 714.6944782621748,
+      "successful_requests_per_second": 714.6944782621748,
+      "median_ms": 44.125271,
+      "p95_ms": 67.27446255
+    },
+    {
+      "source": "postgres",
+      "concurrency": 32,
+      "requests": 1200,
+      "successes": 1200,
+      "errors": 0,
+      "wall_seconds": 3.707331505999946,
+      "requests_per_second": 323.68295040729964,
+      "successful_requests_per_second": 323.68295040729964,
+      "median_ms": 96.7265955,
+      "p95_ms": 139.59620685000002
+    }
+  ],
+  "code_sha256": {
+    "app/main.py": "41549f48c24cd2e0ba49f2756350d92faa18b1527e7909e61b79a80e1b980b86",
+    "app/store.py": "ae6901369e79d35d060a7fac20031c268444cf1b1ae3ad7d2b5a0884acd50d0c",
+    "scripts/concurrent_load.py": "1d402eed5bd7e2fd80ae241f83b8f58f41bae3a10def8938f8bae679b1c1dbe8"
+  },
+  "all_responses_valid": true
+}

@@ -1,3 +1,5 @@
+> **Atualização 01/12/2026:** o layout descrito aqui (v1, um hash por sensor/dia) foi substituído pelo v2 (agregados agrupados por dia, valores binários). Veja [ANALISE_REDIS_VS_SQL.md](ANALISE_REDIS_VS_SQL.md).
+
 # Otimização Redis — atualização de 19/11/2026
 
 Complemento posterior: [diagnóstico de latência, correções no cliente e propostas de modelagem](DIAGNOSTICO_DESEMPENHO.md). Os ensaios 1M/5M abaixo correspondem à revisão `0d7a74a`; as fontes medidas estão arquivadas em `results/otimizacao/measured-source/`, e a auditoria confere seus hashes mesmo após novas alterações na aplicação.

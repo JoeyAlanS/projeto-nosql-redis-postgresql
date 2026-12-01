@@ -7,11 +7,16 @@ construção interrompida, nunca substitui índices já ativos.
 import argparse
 import hashlib
 import json
+import os
+import struct
 import time
 from datetime import datetime, timezone
 
-from app.redis_optimized import PREFIX, STATE, DAY, BUCKET_FIELDS
-from app.store import ROOT, FIELDS, canonical, pg_connect, redis_connect, normalized
+import redis
+
+from app.redis_optimized import PREFIX, STATE, DAY, BUCKET_FIELDS, LEGACY_PREFIXES, PACK
+from app.store import (ROOT, FIELDS, DEFAULT_REDIS_URL, LOCATION_INDEX_READY, canonical, location_key,
+                       pg_connect, redis_connect, normalized)
 
 
 def build(pg, rd, retry=False):
@@ -29,7 +34,9 @@ def build(pg, rd, retry=False):
     checked = buckets_total = 0
     digest = hashlib.sha256()
     try:
-        for pattern in (PREFIX + ':sensor:*',):
+        # Remove a versão atual incompleta e layouts antigos (não mais mantidos
+        # pelo script de escrita, ficariam desatualizados após o primeiro CRUD).
+        for pattern in [PREFIX + ':sensor:*', PREFIX + ':day:*', PREFIX + ':days'] + [p + ':*' for p in LEGACY_PREFIXES]:
             batch = []
             for key in rd.scan_iter(pattern, count=2000):
                 batch.append(key)
@@ -38,6 +45,9 @@ def build(pg, rd, retry=False):
             if batch:
                 rd.unlink(*batch)
         sensors = sorted(map(int, rd.smembers('iot:sensors')))
+        build_location_index(rd, sensors)
+        binary = redis.Redis.from_url(os.getenv('REDIS_URL', DEFAULT_REDIS_URL))  # valores binários
+        all_days = set()
         for pos, sid in enumerate(sensors, 1):
             expected = pg.execute('SELECT * FROM readings WHERE sensor_id=%s ORDER BY ts,id', (sid,)).fetchall()
             ids = rd.zrange(f'iot:sensor:{sid}:readings', 0, -1, withscores=True)
@@ -70,20 +80,23 @@ def build(pg, rd, retry=False):
                 if full:
                     p.zadd(base+':full', full)
                 for day, b in buckets.items():
-                    p.hset(f'{base}:day:{day}', mapping=b)
+                    p.hset(f'{PREFIX}:day:{day}', sid, struct.pack(PACK, *(b[f] for f in BUCKET_FIELDS)))
                 if buckets:
-                    p.zadd(base+':days', {day: day for day in buckets})
+                    p.zadd(PREFIX+':days', {str(day): day for day in buckets})
                 p.execute()
+            all_days.update(buckets)
             # Confere também a representação que foi efetivamente gravada.
             assert dict(rd.zrange(base+':full', 0, -1, withscores=True)) == full
-            with rd.pipeline(transaction=False) as p:
+            with binary.pipeline(transaction=False) as p:
                 for day in buckets:
-                    p.hgetall(f'{base}:day:{day}')
+                    p.hget(f'{PREFIX}:day:{day}', sid)
                 actual = p.execute()
-            assert [{k: int(v) for k,v in b.items()} for b in actual] == list(buckets.values())
+            assert [dict(zip(BUCKET_FIELDS, struct.unpack(PACK, b))) for b in actual] == list(buckets.values())
             buckets_total += len(buckets)
             if pos % 100 == 0:
                 print(f'Índices: {pos}/{len(sensors)} sensores; {checked:,} leituras conferidas', flush=True)
+        assert sorted(int(d) for d in rd.zrange(PREFIX+':days', 0, -1)) == sorted(all_days)
+        binary.close()
         pg_count = pg.execute('SELECT count(*) AS n FROM readings').fetchone()['n']
         rd_count = sum(1 for _ in rd.scan_iter('iot:reading:*', count=10000))
         assert checked == pg_count == rd_count, 'Há hashes órfãos ou leituras fora dos índices'
@@ -93,6 +106,7 @@ def build(pg, rd, retry=False):
                   'all_full_indexes_and_buckets_verified': True,
                   'seconds': time.perf_counter()-started, 'memory_before_bytes': before,
                   'memory_after_bytes': rd.info('memory')['used_memory'],
+                  'layout': 'v2: índice coberto por sensor + agregados sensor/dia agrupados por dia (struct binário)',
                   'scope': 'Índices adicionais; hashes e índices originais preservados'}
         directory = ROOT/'results/otimizacao'; directory.mkdir(exist_ok=True)
         (directory/'build.json').write_text(json.dumps(report, indent=2, ensure_ascii=False)+'\n')
@@ -104,6 +118,30 @@ def build(pg, rd, retry=False):
     except BaseException:
         rd.set(STATE, 'failed')
         raise
+
+
+def build_location_index(rd, sensors):
+    """Sets por local (cadastro de sensores é estático na API).
+
+    Reconstruído do zero a partir dos hashes de sensores; o marcador só é
+    publicado depois que todos os sets foram gravados.
+    """
+    with rd.pipeline(transaction=False) as p:
+        for sid in sensors:
+            p.hget(f'iot:sensor:{sid}', 'location')
+        locations = p.execute()
+    groups = {}
+    for sid, location in zip(sensors, locations):
+        groups.setdefault(location, []).append(sid)
+    old = list(rd.scan_iter(location_key('*'), count=1000))
+    with rd.pipeline(transaction=True) as p:
+        p.delete(LOCATION_INDEX_READY)
+        if old:
+            p.unlink(*old)
+        for location, ids in groups.items():
+            p.sadd(location_key(location), *ids)
+        p.set(LOCATION_INDEX_READY, '1')
+        p.execute()
 
 
 def main():

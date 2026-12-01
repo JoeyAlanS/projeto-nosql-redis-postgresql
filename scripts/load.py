@@ -5,7 +5,7 @@ import json
 import time
 from datetime import datetime, timezone
 
-from app.store import FIELDS, LOCATIONS, ROOT, canonical, pg_connect, redis_connect
+from app.store import FIELDS, LOCATIONS, LOCATION_INDEX_READY, ROOT, canonical, location_key, pg_connect, redis_connect
 
 START = 1_793_491_200  # 2026-11-01 00:00:00 UTC
 
@@ -96,6 +96,8 @@ def main():
             for s in sensors:
                 pipe.hset(f"iot:sensor:{s['id']}", mapping={**s, "active": "1"})
                 pipe.sadd("iot:sensors", s["id"])
+                pipe.sadd(location_key(s["location"]), s["id"])
+            pipe.set(LOCATION_INDEX_READY, "1")
             pipe.execute()
             with csv_path.open() as f:
                 for i, line in enumerate(f, 1):

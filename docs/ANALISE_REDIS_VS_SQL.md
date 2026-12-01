@@ -191,6 +191,13 @@ Carga HTTP concorrente por ID (req/s): antes PG 185–324 × Redis 515–715; de
 
 O Redis é mais rápido **quando a pergunta foi antecipada na modelagem**: chave conhecida, lista ordenada pronta ou agregado mantido na escrita. Nesses casos ele entrega menor latência, menor P99, menos CPU por operação e escrita mais rápida, mesmo pagando a manutenção dos agregados. O PostgreSQL vence quando a pergunta **não** foi antecipada (filtros arbitrários), quando a agregação cresce muito e quando há muita concorrência em consultas pesadas, graças ao otimizador, aos índices B-tree e à execução multiprocesso. A comparação é justa porque ambos têm pool de conexões, as mesmas entradas, as mesmas respostas e controles de durabilidade e de pré-agregação explícitos. Não houve desativação de persistência, cache de respostas nem parâmetros escolhidos para favorecer um dos lados.
 
+## 9. Verificação adicional e ambiente de 12 núcleos
+
+- **Equivalência sorteada** (`make verificar-equivalencia`, `scripts/verify_equivalence_random.py`): 3.000 leituras e 3.077 escritas sorteadas sobre 5M, com conflitos, sensores inexistentes, IDs ausentes e exclusão de mínimos/máximos do dia. Respostas idênticas nos dois bancos; 1.713 agregados sensor/dia recalculados no PostgreSQL e 833 sensores com índices conferidos leitura a leitura. Resultado em `results/verificacao_equivalencia.json`.
+- **Correção:** o resumo do layout base do Redis contava duas vezes um sensor repetido na lista; agora remove repetidos, como o `ANY(...)` do SQL. A API nunca envia repetidos, então nenhum número medido muda.
+- **Escrita com a mesma responsabilidade** (`make experimento-trigger`, `scripts/experiment_pg_trigger_rollup.py`): PostgreSQL mantendo o agregado sensor/dia por trigger. O trigger custou 21–41% da vazão do commit assíncrono e o Redis escreveu 1,6–3,3× mais rápido (2 vCPUs, 5M, 1 a 16 clientes). Resultado em `results/benchmark_completo/experimento_trigger.json`; trigger e tabela são removidos ao final.
+- **Ambiente de 12 núcleos** (`results/benchmark_completo/ambiente_B_1M.json`, PostgreSQL 17 e Redis 8 via Docker): com 1 cliente a ordem se mantém; com 32 clientes o PostgreSQL fez 4,3× mais resumos de tudo e 1,4× mais escritas, porque o Redis ocupou ~1 núcleo em todos os níveis.
+
 ## Reprodução
 
 ```bash
@@ -199,4 +206,6 @@ make otimizar-redis          # obrigatório: constrói o layout v2 e remove o v1
 make test-otimizacao
 make benchmark-completo LABEL=docker_1M
 python3 -m scripts.diagnose_http --output results/benchmark_completo/http.json --repetitions 30
+make verificar-equivalencia  # altera e restaura a massa; rodar sem outras escritas
+make experimento-trigger
 ```

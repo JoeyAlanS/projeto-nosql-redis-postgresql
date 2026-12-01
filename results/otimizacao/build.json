@@ -1,5 +1,5 @@
 {
-  "executed_at": "2026-11-19T10:47:27.658049+00:00",
+  "executed_at": "2026-12-01T15:53:28.753955+00:00",
   "state": "ready",
   "records": 1000000,
   "sensors": 1000,
@@ -7,8 +7,9 @@
   "sha256_sensor_ts_id_order": "fa5e6d40dcb065b48499291a380d9a8721c2ec39ff3a471e44a9dc3d25f33def",
   "all_records_compared_to_postgres": true,
   "all_full_indexes_and_buckets_verified": true,
-  "seconds": 74.6585336930001,
-  "memory_before_bytes": 250060320,
-  "memory_after_bytes": 348325384,
+  "seconds": 35.12549684700025,
+  "memory_before_bytes": 348177608,
+  "memory_after_bytes": 347951384,
+  "layout": "v2: índice coberto por sensor + agregados sensor/dia agrupados por dia (struct binário)",
   "scope": "Índices adicionais; hashes e índices originais preservados"
 }

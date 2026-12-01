@@ -70,3 +70,9 @@ benchmark-central:
 	docker compose exec -T app python -m scripts.benchmark_live
 graficos-central:
 	$(PYTHON_GRAFICOS) -m scripts.plot_live
+
+.PHONY: verificar-equivalencia experimento-trigger
+verificar-equivalencia:
+	docker compose exec -T app python -m scripts.verify_equivalence_random
+experimento-trigger:
+	docker compose exec -T app python -m scripts.experiment_pg_trigger_rollup

@@ -309,7 +309,9 @@ class RedisStore:
         if self.optimized:
             values = self._optimized_summary(args=[start, end, *sorted(set(sensor_ids))])
             return dict(zip(opt.SUMMARY_FIELDS, [int(v) if v is not None else None for v in values]))
-        values = self._summary(keys=[f"iot:sensor:{sid}:readings" for sid in sensor_ids], args=[start, end])
+        # Sensores repetidos contam uma vez, como em sensor_id = ANY(...) no SQL.
+        indexes = [f"iot:sensor:{sid}:readings" for sid in sorted(set(sensor_ids))]
+        values = self._summary(keys=indexes, args=[start, end])
         keys = ("count", "sensors", "temperature_sum", "humidity_sum", "alerts", "minimum", "maximum")
         return dict(zip(keys, [int(v) if v is not None else None for v in values]))
 

@@ -1,0 +1,27 @@
+{
+  "executed_at": "2026-12-01T20:11:06.269730+00:00",
+  "seed": 20261201,
+  "records": 5000000,
+  "reads": {
+    "point": 1000,
+    "history": 1000,
+    "summary": 1000,
+    "summary_base": 519
+  },
+  "writes": {
+    "create:ok": 436,
+    "create:Conflict": 625,
+    "delete:ok": 685,
+    "update:ok": 1106,
+    "update:Missing": 77,
+    "delete:Missing": 77,
+    "create:Invalid": 71
+  },
+  "original_rows_changed_and_restored": 989,
+  "sensor_days_verified": 1713,
+  "sensors_fully_verified": 833,
+  "final_postgres_rows": 5000000,
+  "redis_keys": 5005099,
+  "seconds": 285.6,
+  "result": "todas as respostas e todos os índices conferem"
+}

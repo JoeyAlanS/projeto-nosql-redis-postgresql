@@ -1,11 +1,15 @@
 """Gráficos dos relatórios de scripts.benchmark_completo (revisão 01/12/2026).
 
 Uso: python -m scripts.plot_benchmark_completo [--dir results/benchmark_completo]
-Gera em <dir>/graficos/:
-  consultas_1M_5M.png       P50 com 1 cliente por consulta, 1M e 5M
-  http_pool.png             vazão HTTP por ID antes/depois do pool de conexões
-  escalabilidade_1M.png     operações/s por nível de concorrência (1M)
-  quem_vence.png            razão de P50 PostgreSQL/Redis por operação (1M e 5M)
+
+Gera em <dir>/graficos/, no formato da área de gráfico dos slides (1760 × 650,
+fundo transparente):
+  consultas_1M_5M.png       P50 com 1 cliente: ID, histórico, resumo de tudo e janela de 45 min
+  quem_vence.png            quantas vezes o banco mais rápido supera o outro (P50, 1M e 5M)
+  escalabilidade_1M.png     operações/s com 1, 4, 16 e 32 clientes (histórico, resumo, escrita)
+  http_pool.png             respostas/s via HTTP antes e depois do pool de conexões
+
+Todos os números vêm dos JSON gerados pelos benchmarks; nada é digitado à mão.
 """
 import argparse
 import json
@@ -15,11 +19,15 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-PG, PGMV, PGA, RD = '#2F62A8', '#8FB3E0', '#5B8BD0', '#D55C46'
-plt.rcParams.update({'font.family': 'Roboto', 'font.size': 15, 'axes.spines.top': False,
-                     'axes.spines.right': False, 'axes.titlesize': 18, 'axes.titleweight': 'bold',
-                     'axes.titlelocation': 'left', 'axes.edgecolor': '#9AA4B2', 'axes.grid': True,
-                     'grid.color': '#E6EAF0', 'grid.linewidth': 1, 'axes.axisbelow': True})
+PG, RD, GRID, INK, MUTED = '#2F62A8', '#D55C46', '#E6EAF0', '#222222', '#555555'
+FIGSIZE, DPI = (17.6, 6.5), 150
+plt.rcParams.update({'font.family': ['Inter', 'Roboto', 'DejaVu Sans'], 'font.size': 15, 'axes.spines.top': False,
+                     'axes.spines.right': False, 'axes.spines.left': False,
+                     'axes.titlesize': 19, 'axes.titleweight': 'bold', 'axes.titlelocation': 'left',
+                     'axes.titlepad': 26, 'axes.edgecolor': '#9AA4B2', 'axes.grid': True,
+                     'axes.grid.axis': 'y', 'grid.color': GRID, 'grid.linewidth': 1,
+                     'axes.axisbelow': True, 'text.color': INK, 'axes.labelcolor': INK,
+                     'xtick.color': INK, 'ytick.color': MUTED, 'savefig.transparent': True})
 
 
 def load(directory, name):
@@ -35,126 +43,139 @@ def cells(report):
     return out
 
 
-def fmt(v):
-    return f'{v:,.3f}'.replace(',', 'X').replace('.', ',').replace('X', '.') if v < 10 else \
-        f'{v:,.1f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+def br(v, d):
+    return f'{v:,.{d}f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
 
 
-def bars(ax, groups, series, title, ylabel='Mediana P50 (ms)'):
+def ms(v):
+    return br(v, 3 if v < 1 else 2 if v < 10 else 1)
+
+
+def subtitle(ax, text):
+    ax.text(0, 1.015, text, transform=ax.transAxes, fontsize=13, color=MUTED, va='bottom')
+
+
+def legend(fig, labels=('PostgreSQL', 'Redis'), colors=(PG, RD)):
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors]
+    fig.legend(handles, labels, loc='upper right', ncol=len(labels), frameon=False, fontsize=15,
+               handlelength=1.1, handleheight=1.1, bbox_to_anchor=(0.995, 1.0))
+
+
+def grouped(ax, groups, series, fmt, ymax=None):
+    """series: [(label, color, values)]; rótulo do valor sobre cada barra."""
     n = len(series)
     width = 0.8 / n
-    for i, (label, color, values) in enumerate(series):
+    for i, (_, color, values) in enumerate(series):
         xs = [g + (i - (n - 1) / 2) * width for g in range(len(groups))]
-        bs = ax.bar(xs, values, width * 0.92, label=label, color=color)
-        for b, v in zip(bs, values):
+        bars = ax.bar(xs, values, width * 0.9, color=color)
+        for b, v in zip(bars, values):
             ax.annotate(fmt(v), (b.get_x() + b.get_width() / 2, b.get_height()), ha='center', va='bottom',
-                        fontsize=12, color='#333', xytext=(0, 2), textcoords='offset points')
+                        xytext=(0, 3), textcoords='offset points', fontsize=13, fontweight='bold', color=color)
     ax.set_xticks(range(len(groups)), groups)
-    ax.set_title(title)
-    ax.set_ylabel(ylabel)
-    ax.margins(y=0.15)
+    ax.tick_params(axis='x', length=0, labelsize=15)
+    ax.tick_params(axis='y', length=0)
+    ax.set_ylim(0, (ymax or max(max(v) for _, _, v in series)) * 1.15)
 
 
 def consultas(d, out):
     r = {s: cells(load(d, f'depois_{s}.json')) for s in ('1M', '5M')}
-    fig, axes = plt.subplots(1, 3, figsize=(16, 6.5), dpi=150)
     groups = ['1 milhão', '5 milhões']
-    for ax, (op, title) in zip(axes, [('Q1_id', 'Q1 · Leitura por ID'), ('Q2_historico_200', 'Q2 · Histórico: 200 leituras')]):
-        bars(ax, groups, [('PostgreSQL', PG, [r[s][(op, 1, 'postgres')]['p50'] for s in r]),
-                          ('Redis', RD, [r[s][(op, 1, 'redis_optimized')]['p50'] for s in r])], title)
-    bars(axes[2], groups, [('PostgreSQL bruto', PG, [r[s][('Q3_resumo_total', 1, 'postgres')]['p50'] for s in r]),
-                           ('PostgreSQL pré-agregado', PGMV, [r[s][('Q3_resumo_total', 1, 'postgres_materialized')]['p50'] for s in r]),
-                           ('Redis', RD, [r[s][('Q3_resumo_total', 1, 'redis_optimized')]['p50'] for s in r])],
-         'Q3 · Resumo completo (escala log)')
-    axes[2].set_yscale('log')
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (PG, PGMV, RD)]
-    fig.legend(handles, ['PostgreSQL (bruto)', 'PostgreSQL pré-agregado', 'Redis'], loc='upper center', ncol=3,
-               frameon=False, fontsize=15)
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    panels = [('Q1_id', 'postgres', 'Leitura por ID', None),
+              ('Q2_historico_200', 'postgres', 'Histórico (200)', None),
+              ('Q3_resumo_total', 'postgres_materialized', 'Resumo de tudo', 'SQL pré-agregado'),
+              ('Q3_resumo_janela_45min', 'postgres', 'Janela de 45 min', None)]
+    fig, axes = plt.subplots(1, 4, figsize=FIGSIZE, dpi=DPI)
+    for ax, (op, pg, title, note) in zip(axes, panels):
+        grouped(ax, groups, [('PostgreSQL', PG, [r[s][(op, 1, pg)]['p50'] for s in r]),
+                             ('Redis', RD, [r[s][(op, 1, 'redis_optimized')]['p50'] for s in r])], ms)
+        ax.set_title(title)
+        if note:
+            subtitle(ax, note)
+        ax.set_yticklabels([])
+    axes[0].set_ylabel('Mediana P50 (ms) · escala própria')
+    legend(fig)
+    fig.tight_layout(rect=(0, 0, 1, 0.93), w_pad=3)
     fig.savefig(out / 'consultas_1M_5M.png')
     plt.close(fig)
 
 
-def http_pool(d, out):
-    fig, axes = plt.subplots(1, 2, figsize=(15.36, 6.4), dpi=150, sharey=True)
-    for ax, name, title in zip(axes, ('http_concorrente_antes_1M.json', 'http_concorrente_depois_1M.json'),
-                               ('Antes: conexão nova a cada requisição', 'Depois: pool de conexões nos dois bancos')):
-        m = load(d, name)['metrics']
-        for source, color, label in (('postgres', PG, 'PostgreSQL'), ('redis', RD, 'Redis')):
-            pts = sorted((x['concurrency'], x['requests_per_second']) for x in m if x['source'] == source)
-            xs, ys = zip(*pts)
-            ax.plot(xs, ys, marker='o', color=color, linewidth=3, markersize=9, label=label)
-            for x, y in pts:
-                dy = 10 if source == 'redis' else -22  # PostgreSQL abaixo da linha, Redis acima
-                ax.annotate(f'{y:,.0f}'.replace(',', '.'), (x, y), xytext=(0, dy), textcoords='offset points',
-                            ha='center', fontsize=12, color=color, fontweight='bold')
-        ax.set_xscale('log', base=2)
-        ax.set_xticks([1, 4, 16, 32], ['1', '4', '16', '32'])
-        ax.set_xlabel('Clientes simultâneos')
-        ax.set_title(title)
-    axes[0].set_ylabel('Respostas corretas por segundo')
-    axes[0].set_ylim(0, 1250)
-    fig.legend(*axes[0].get_legend_handles_labels(), loc='upper center', ncol=2, frameon=False, fontsize=15)
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
-    fig.savefig(out / 'http_pool.png')
+def quem_vence(d, out):
+    names = [('Q1_id', 'Leitura por ID'), ('Q2_historico_200', 'Histórico (200)'),
+             ('Q3_resumo_total', 'Resumo de tudo'), ('Q3_resumo_local', 'Resumo por local'),
+             ('Q3_resumo_1_sensor', 'Resumo de 1 sensor'), ('Q3_resumo_janela_45min', 'Janela de 45 min'),
+             ('W_crud', 'Escrita')]
+    fig, axes = plt.subplots(1, 2, figsize=FIGSIZE, dpi=DPI, sharey=True)
+    for ax, scale, title in zip(axes, ('1M', '5M'), ('1 milhão de leituras', '5 milhões de leituras')):
+        r = cells(load(d, f'depois_{scale}.json'))
+        ys = list(range(len(names)))[::-1]
+        for y, (op, _) in zip(ys, names):
+            ref = 'postgres_materialized' if op in ('Q3_resumo_total', 'Q3_resumo_local', 'Q3_resumo_1_sensor') else \
+                'postgres_async' if op == 'W_crud' else 'postgres'
+            pg, rd = r[(op, 1, ref)]['p50'], r[(op, 1, 'redis_optimized')]['p50']
+            factor = max(pg, rd) / min(pg, rd)
+            sign, color = (1, RD) if pg >= rd else (-1, PG)
+            length = max(factor - 1, 0.03) * sign
+            ax.barh(y, length, height=0.58, color=color)
+            ax.annotate(f'{br(factor, 1)}×', (length, y), xytext=(8 * sign, 0), textcoords='offset points',
+                        ha='left' if sign > 0 else 'right', va='center', fontsize=15, fontweight='bold', color=color)
+        ax.axvline(0, color='#333', linewidth=2)
+        ax.set_xlim(-3.4, 1.6)
+        ax.set_xticks([])
+        ax.grid(False)
+        ax.set_yticks(ys, [n for _, n in names], fontsize=15)
+        ax.tick_params(axis='y', length=0, colors=INK)
+        ax.set_title(title, loc='center')
+        ax.text(0.5, 1.015, '← PostgreSQL mais rápido   ·   Redis mais rápido →', transform=ax.transAxes,
+                ha='center', va='bottom', fontsize=13, color=MUTED)
+    fig.tight_layout(w_pad=4)
+    fig.savefig(out / 'quem_vence.png')
     plt.close(fig)
 
 
 def escalabilidade(d, out):
     r = cells(load(d, 'depois_1M.json'))
     levels = [1, 4, 16, 32]
-    fig, axes = plt.subplots(1, 3, figsize=(16, 6.5), dpi=150)
-    specs = [('Q2_historico_200', 'Histórico (200 leituras)', [('postgres', PG, 'PostgreSQL'), ('redis_optimized', RD, 'Redis')]),
-             ('Q3_resumo_total', 'Resumo de tudo', [('postgres_materialized', PGMV, 'PostgreSQL pré-agregado'),
-                                                   ('redis_optimized', RD, 'Redis'), ('postgres', PG, 'PostgreSQL bruto')]),
-             ('W_crud', 'Escrita (criar+alterar+apagar)', [('postgres', PG, 'PostgreSQL (commit síncrono)'),
-                                                          ('postgres_async', PGA, 'PostgreSQL (commit assíncrono)'),
-                                                          ('redis_optimized', RD, 'Redis (AOF everysec)')])]
-    for ax, (op, title, variants) in zip(axes, specs):
-        for v, color, label in variants:
-            ys = [r[(op, c, v)]['ops'] for c in levels]
-            style = '--' if v == 'postgres_async' else '-'
-            ax.plot(levels, ys, style, marker='o', color=color, linewidth=3, markersize=8, label=label)
-        ax.set_xscale('log', base=2)
-        ax.set_xticks(levels, [str(c) for c in levels])
-        ax.set_xlabel('Clientes simultâneos')
+    specs = [('Q2_historico_200', 'postgres', 'Histórico (200)', 'mil operações/s', 1000),
+             ('Q3_resumo_total', 'postgres_materialized', 'Resumo de tudo', 'operações/s · SQL pré-agregado', 1),
+             ('W_crud', 'postgres_async', 'Escrita', 'mil operações/s · SQL commit assíncrono', 1000)]
+    fig, axes = plt.subplots(1, 3, figsize=FIGSIZE, dpi=DPI)
+    for ax, (op, pg, title, note, div) in zip(axes, specs):
+        fmt = (lambda v: br(v, 1)) if div > 1 else (lambda v: br(v, 0))
+        grouped(ax, [str(c) for c in levels],
+                [('PostgreSQL', PG, [r[(op, c, pg)]['ops'] / div for c in levels]),
+                 ('Redis', RD, [r[(op, c, 'redis_optimized')]['ops'] / div for c in levels])], fmt)
         ax.set_title(title)
-        ax.set_ylim(bottom=0)
-        ax.legend(frameon=False, fontsize=12, loc='best')
-    axes[0].set_ylabel('Operações por segundo')
-    fig.tight_layout()
+        subtitle(ax, note)
+        ax.set_yticklabels([])
+        ax.set_xlabel('Clientes simultâneos', fontsize=14)
+    legend(fig)
+    fig.tight_layout(rect=(0, 0, 1, 0.93), w_pad=3)
     fig.savefig(out / 'escalabilidade_1M.png')
     plt.close(fig)
 
 
-def quem_vence(d, out):
-    names = [('Q1_id', 'Leitura por ID'), ('Q2_historico_200', 'Histórico 200'), ('Q3_resumo_total', 'Resumo de tudo*'),
-             ('Q3_resumo_local', 'Resumo por local*'), ('Q3_resumo_1_sensor', 'Resumo de 1 sensor*'),
-             ('Q3_resumo_janela_45min', 'Janela de 45 min'), ('W_crud', 'Escrita†')]
-    fig, axes = plt.subplots(1, 2, figsize=(16, 6.5), dpi=150, sharey=True)
-    for ax, scale, title in zip(axes, ('1M', '5M'), ('1 milhão de leituras', '5 milhões de leituras')):
-        r = cells(load(d, f'depois_{scale}.json'))
-        ratios = []
-        for op, _ in names:
-            ref = 'postgres_materialized' if op in ('Q3_resumo_total', 'Q3_resumo_local', 'Q3_resumo_1_sensor') else \
-                'postgres_async' if op == 'W_crud' else 'postgres'
-            ratios.append(r[(op, 1, ref)]['p50'] / r[(op, 1, 'redis_optimized')]['p50'])
-        ys = range(len(names))[::-1]
-        colors = [RD if x > 1 else PG for x in ratios]
-        ax.barh(list(ys), ratios, color=colors, height=0.6)
-        ax.axvline(1, color='#333', linewidth=1.5)
-        for y, x in zip(ys, ratios):
-            ax.annotate(f'{x:.2f}×'.replace('.', ','), (x, y), xytext=(6, 0), textcoords='offset points',
-                        va='center', fontsize=13)
-        ax.set_yticks(list(ys), [n for _, n in names])
+def http_pool(d, out):
+    fig, axes = plt.subplots(1, 2, figsize=FIGSIZE, dpi=DPI, sharey=True)
+    data = {}
+    for name in ('http_concorrente_antes_1M.json', 'http_concorrente_depois_1M.json'):
+        m = load(d, name)['metrics']
+        data[name] = {s: dict(sorted((x['concurrency'], x['requests_per_second']) for x in m if x['source'] == s))
+                      for s in ('postgres', 'redis')}
+    ymax = max(v for run in data.values() for s in run.values() for v in s.values())
+    for ax, (name, title) in zip(axes, (('http_concorrente_antes_1M.json', 'Antes: conexão nova por pedido'),
+                                        ('http_concorrente_depois_1M.json', 'Depois: pool nos dois bancos'))):
+        run = data[name]
+        levels = sorted(run['postgres'])
+        grouped(ax, [str(c) for c in levels], [('PostgreSQL', PG, [run['postgres'][c] for c in levels]),
+                                               ('Redis', RD, [run['redis'][c] for c in levels])],
+                lambda v: br(v, 0), ymax=ymax)
         ax.set_title(title)
-        ax.set_xlabel('P50 PostgreSQL ÷ P50 Redis  (>1 = Redis mais rápido)')
-        ax.set_xlim(0, max(ratios) * 1.25)
-        ax.grid(axis='y', visible=False)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (RD, PG)]
-    fig.legend(handles, ['Redis mais rápido', 'PostgreSQL mais rápido'], loc='upper center', ncol=2, frameon=False, fontsize=15)
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
-    fig.savefig(out / 'quem_vence.png')
+        subtitle(ax, 'respostas corretas por segundo · mesma escala nos dois painéis')
+        ax.set_xlabel('Clientes simultâneos', fontsize=14)
+        ax.tick_params(axis='y', labelleft=False)
+    legend(fig)
+    fig.tight_layout(rect=(0, 0, 1, 0.93), w_pad=4)
+    fig.savefig(out / 'http_pool.png')
     plt.close(fig)
 
 
@@ -164,7 +185,7 @@ def main():
     d = Path(parser.parse_args().dir)
     out = d / 'graficos'
     out.mkdir(parents=True, exist_ok=True)
-    consultas(d, out); http_pool(d, out); escalabilidade(d, out); quem_vence(d, out)
+    consultas(d, out); quem_vence(d, out); escalabilidade(d, out); http_pool(d, out)
     print(f'Gráficos gerados em {out}')
 
 

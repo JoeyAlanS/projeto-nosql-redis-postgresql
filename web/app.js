@@ -72,6 +72,9 @@ function bars(results) {
 async function lookup() {
   $('lookup').disabled=true;error('');
   try {
+    const op=$('compare-op').value;
+    if(op==='summary') return await compareSummary();
+    $('compare-title').textContent='Busca por identificador';
     const id=Number($('reading-id').value);
     if(!Number.isSafeInteger(id)||id<1) throw new Error('Informe um ID inteiro positivo.');
     const r=await api('/api/compare?operation=point&reading_id='+id);
@@ -96,6 +99,17 @@ async function lookup() {
     $('reading-detail').append(values,date);
     }
   } catch(e) {error(e.message);} finally {$('lookup').disabled=false;}
+}
+async function compareSummary() {
+  $('compare-title').textContent='Resumo de todas as leituras';
+  const r=await api('/api/compare?operation=summary');
+  $('live-bars').innerHTML=bars(r.results);
+  $('equivalence').textContent=r.equivalent?'Resultados equivalentes':'Resultados diferentes';
+  const d=r.results[0].data||{};
+  const label=document.createElement('div');label.textContent=`Todos os locais · ${n(d.sensors||0)} sensores`;
+  const values=document.createElement('div');values.className='reading-values';
+  values.innerHTML=`<div><strong>${n(d.count||0)}</strong><small>Leituras</small></div><div><strong>${d.count?dec(d.temperature_sum/d.count/100):'—'}°</strong><small>Temperatura média</small></div><div><strong>${n(d.alerts||0)}</strong><small>Leituras em alerta</small></div>`;
+  $('reading-detail').replaceChildren(label,values);
 }
 async function experiment() {
   try {
@@ -167,7 +181,7 @@ async function init() {
 document.querySelectorAll('[data-source]').forEach(button=>button.addEventListener('click',()=>{state.source=button.dataset.source;document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));refresh();}));
 $('location').addEventListener('change',()=>{sensors();refresh();});
 $('sensor').addEventListener('change',refresh);
-$('apply').addEventListener('click',refresh);$('refresh').addEventListener('click',refresh);$('lookup').addEventListener('click',lookup);
+$('apply').addEventListener('click',refresh);$('refresh').addEventListener('click',refresh);$('lookup').addEventListener('click',lookup);$('compare-op').addEventListener('change',()=>{$('reading-id').disabled=$('compare-op').value==='summary';lookup();});
 init();
 
 // Uma escrita no laboratório atualiza os indicadores sob os filtros da visão geral.

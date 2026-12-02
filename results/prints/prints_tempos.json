@@ -1,0 +1,22 @@
+{
+ "id_falta": [
+  "PostgreSQL | 1,353 ms",
+  "Redis | 0,432 ms",
+  "PG + cache Redis (falta) | 1,454 ms"
+ ],
+ "id_acerto": [
+  "PostgreSQL | 0,894 ms",
+  "Redis | 0,122 ms",
+  "PG + cache Redis (acerto) | 0,306 ms"
+ ],
+ "resumo_falta": [
+  "PostgreSQL | 869,629 ms",
+  "Redis | 15,542 ms",
+  "PG + cache Redis (falta) | 690,713 ms"
+ ],
+ "resumo_acerto": [
+  "PostgreSQL | 789,565 ms",
+  "Redis | 13,880 ms",
+  "PG + cache Redis (acerto) | 1,444 ms"
+ ]
+}

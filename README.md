@@ -36,6 +36,8 @@ Consulte o [guia de otimização, comandos e limites](docs/OTIMIZACAO_REDIS.md) 
 
 Além do PostgreSQL e do Redis como banco, o histórico tem uma terceira fonte: **PostgreSQL com cache-aside no Redis** (`source=cache` na API, botão **PG + cache** no painel). A leitura procura no Redis e, se não achar, consulta o PostgreSQL e guarda uma cópia com prazo; a escrita grava no PostgreSQL e invalida as cópias. Após `make up`, rode `make test-cache` e `make benchmark-cache`. Resultados e limites na [seção 10 da análise](docs/ANALISE_REDIS_VS_SQL.md#10-cache-aside-o-terceiro-tipo-02122026).
 
+No painel, a seção **Uma leitura, três caminhos** compara as três fontes na busca por ID e no **Resumo de tudo**; repita a consulta para ver a falta virar acerto. `make prints` (com a API no ar e `playwright` instalado) salva esses prints em `results/prints/`, e `make graficos-arquitetura` gera os diagramas e a tabela comparativa usados nos slides.
+
 ## Laboratório histórico na dashboard
 
 Com os dados já carregados, execute `make up` e abra **http://localhost:8000/#operations**.

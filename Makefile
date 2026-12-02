@@ -84,3 +84,9 @@ benchmark-cache:
 	docker compose exec -T app python -m scripts.benchmark_cache --label $${LABEL:-cache_aside}
 graficos-cache:
 	$(PYTHON_GRAFICOS) -m scripts.plot_cache_aside --report results/benchmark_completo/$${LABEL:-cache_aside}.json
+
+.PHONY: graficos-arquitetura prints
+graficos-arquitetura:
+	$(PYTHON_GRAFICOS) -m scripts.plot_arquitetura
+prints:
+	$(PYTHON_GRAFICOS) -m scripts.capture_prints

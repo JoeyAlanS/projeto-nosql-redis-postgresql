@@ -20,6 +20,9 @@ async def lifespan(_app):
 
 app = FastAPI(title="Observatório IoT: PostgreSQL e Redis", version="1.0.0", lifespan=lifespan)
 Source = Literal["postgres", "redis"]
+# Histórico: PostgreSQL, Redis como banco ou PostgreSQL com cache-aside no Redis.
+HistorySource = Literal["postgres", "redis", "cache"]
+SOURCES = ("postgres", "redis", "cache")
 Operation = Literal["point", "history", "summary"]
 RedisMode = Literal['auto', 'baseline', 'optimized']
 ReadingPath = Annotated[int, Path(gt=0, le=MAX_READING_ID)]
@@ -45,7 +48,7 @@ def health():
 
 
 @app.get("/api/meta")
-def meta(source: Source = "postgres"):
+def meta(source: HistorySource = "postgres"):
     try:
         with store(source) as s:
             sensors = s.sensors()
@@ -78,8 +81,10 @@ def run_query(source, operation, reading_id, sensor_id, start, end, limit, locat
         finished = time.perf_counter_ns()
         elapsed = (finished - t) / 1e6
     closed = time.perf_counter_ns()
-    strategy = ('redis_optimized' if s.optimized else 'redis_baseline') if source == 'redis' else 'postgres_raw'
-    return {"source": source, "operation": operation, "strategy": strategy, "elapsed_ms": elapsed,
+    strategy = (('redis_optimized' if s.optimized else 'redis_baseline') if source == 'redis'
+                else 'cache_aside' if source == 'cache' else 'postgres_raw')
+    cache = s.last if source == 'cache' else None  # 'hit' (achou no Redis) ou 'miss' (foi ao PostgreSQL)
+    return {"source": source, "operation": operation, "strategy": strategy, "cache": cache, "elapsed_ms": elapsed,
             'timings_ms': {'connection_and_strategy': (connected-begin)/1e6,
                            'sensor_selection': (t-connected)/1e6, 'query': elapsed,
                            'connection_close': (closed-finished)/1e6,
@@ -87,7 +92,7 @@ def run_query(source, operation, reading_id, sensor_id, start, end, limit, locat
 
 
 @app.get("/api/query")
-def query(source: Source = "postgres", operation: Operation = "summary", reading_id: int = Query(1, gt=0, le=MAX_READING_ID),
+def query(source: HistorySource = "postgres", operation: Operation = "summary", reading_id: int = Query(1, gt=0, le=MAX_READING_ID),
           sensor_id: int | None = Query(None, gt=0, le=MAX_SENSOR_ID), start: int = Query(1, gt=0, le=MAX_TIMESTAMP),
           end: int = Query(4_102_444_800, gt=0, le=MAX_TIMESTAMP), limit: int = Query(200, ge=1, le=1000), location: str | None = None,
           redis_mode: RedisMode = 'auto'):
@@ -99,8 +104,8 @@ def compare(operation: Operation = "point", reading_id: int = Query(500001, gt=0
             sensor_id: int | None = Query(None, gt=0, le=MAX_SENSOR_ID), start: int = Query(1, gt=0, le=MAX_TIMESTAMP),
             end: int = Query(4_102_444_800, gt=0, le=MAX_TIMESTAMP), limit: int = Query(200, ge=1, le=1000), location: str | None = None,
             redis_mode: RedisMode = 'auto'):
-    outputs = [run_query(src, operation, reading_id, sensor_id, start, end, limit, location, redis_mode) for src in ("postgres", "redis")]
-    return {"results": outputs, "equivalent": outputs[0]["data"] == outputs[1]["data"],
+    outputs = [run_query(src, operation, reading_id, sensor_id, start, end, limit, location, redis_mode) for src in SOURCES]
+    return {"results": outputs, "equivalent": all(o["data"] == outputs[0]["data"] for o in outputs[1:]),
             "note": "Uma execução por fonte. Use o benchmark para medianas com aquecimento e ordem alternada."}
 
 
@@ -170,12 +175,12 @@ def mutate(source, operation, row=None, reading_id=None):
 
 
 @app.post("/api/readings", status_code=201)
-def create_reading(row: Reading, source: Source):
+def create_reading(row: Reading, source: HistorySource):
     return mutate(source, "create", row)
 
 
 @app.get("/api/readings/{reading_id}")
-def read_reading(reading_id: ReadingPath, source: Source):
+def read_reading(reading_id: ReadingPath, source: HistorySource):
     with store(source) as s:
         row = s.point(reading_id)
     if row is None:
@@ -184,12 +189,12 @@ def read_reading(reading_id: ReadingPath, source: Source):
 
 
 @app.put("/api/readings/{reading_id}")
-def update_reading(reading_id: ReadingPath, row: Reading, source: Source):
+def update_reading(reading_id: ReadingPath, row: Reading, source: HistorySource):
     return mutate(source, "update", row, reading_id)
 
 
 @app.delete("/api/readings/{reading_id}")
-def delete_reading(reading_id: ReadingPath, source: Source):
+def delete_reading(reading_id: ReadingPath, source: HistorySource):
     return mutate(source, "delete", reading_id=reading_id)
 
 

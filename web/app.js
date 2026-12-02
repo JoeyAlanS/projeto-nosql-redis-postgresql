@@ -3,6 +3,8 @@ const n = value => Number(value).toLocaleString('pt-BR');
 const dec = (value, digits = 2) => Number(value).toLocaleString('pt-BR', {minimumFractionDigits: digits, maximumFractionDigits: digits});
 const ms = value => `${dec(value, 3)} ms`;
 const state = {source: 'postgres', sensors: [], controller: null};
+const SOURCE_LABEL = {postgres: 'PostgreSQL', redis: 'Redis', cache: 'PG + cache Redis'};
+const cacheNote = r => r.cache ? (r.cache === 'hit' ? ' · acerto no cache' : ' · falta, buscou no PostgreSQL') : '';
 const datetime = ts => new Date(ts * 1000).toISOString().slice(0,16);
 const epoch = id => Math.floor(Date.parse($(id).value + ':00Z') / 1000);
 const error = message => { $('error').hidden = !message; $('error').textContent = message || ''; };
@@ -56,16 +58,16 @@ async function refresh() {
     $('alert-percentage').textContent=`${dec(d.count?d.alerts/d.count*100:0,1)}% das leituras acima de 32 °C`;
     $('temperature-range').textContent=d.count?`Mín. ${dec(d.minimum/100,1)}° / Máx. ${dec(d.maximum/100,1)}°`:'Sem leituras';
     $('scope').textContent=`${$('location').value||'Todos os locais'} · ${$('sensor').selectedOptions[0].textContent}`;
-    $('query-time').textContent=`Resumo · ${state.source==='redis'?'Redis':'PostgreSQL'} · ${ms(summary.elapsed_ms)}`;
+    $('query-time').textContent=`Resumo · ${SOURCE_LABEL[state.source]} · ${ms(summary.elapsed_ms)}${cacheNote(summary)}`;
     $('history-time').textContent=ms(history.elapsed_ms); $('history-title').textContent=`Histórico · Sensor ${String(sid).padStart(4,'0')}`;
     $('history-note').textContent=`Primeiras ${n(history.data.length)} leituras no período · até 200 pontos`;
     chart(history.data);
   } catch(e) { if(e.name!=='AbortError') {error(e.message);$('query-time').textContent='Consulta não concluída';} }
   finally {if(!signal.aborted)$('apply').disabled=false;}
 }
-function bars(pg,redis) {
-  const max=Math.max(pg,redis,0.001);
-  return [['postgres','PostgreSQL',pg],['redis','Redis',redis]].map(([source,label,value])=>`<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill ${source}" style="width:${value/max*100}%"></div></div><span class="bar-value">${ms(value)}</span></div>`).join('');
+function bars(results) {
+  const max=Math.max(...results.map(r=>r.elapsed_ms),0.001);
+  return results.map(r=>`<div class="bar-row"><span>${SOURCE_LABEL[r.source]}${r.cache?` <small>(${r.cache==='hit'?'acerto':'falta'})</small>`:''}</span><div class="bar-track"><div class="bar-fill ${r.source}" style="width:${r.elapsed_ms/max*100}%"></div></div><span class="bar-value">${ms(r.elapsed_ms)}</span></div>`).join('');
 }
 async function lookup() {
   $('lookup').disabled=true;error('');
@@ -73,7 +75,7 @@ async function lookup() {
     const id=Number($('reading-id').value);
     if(!Number.isSafeInteger(id)||id<1) throw new Error('Informe um ID inteiro positivo.');
     const r=await api('/api/compare?operation=point&reading_id='+id);
-    $('live-bars').innerHTML=bars(r.results[0].elapsed_ms,r.results[1].elapsed_ms);
+    $('live-bars').innerHTML=bars(r.results);
     $('equivalence').textContent=r.equivalent?'Resultados equivalentes':'Resultados diferentes';
     $('reading-detail').replaceChildren();
     if(r.results.every(result=>!result.data)) { $('reading-detail').textContent='Leitura não encontrada em nenhuma das fontes.'; return; }
@@ -82,7 +84,7 @@ async function lookup() {
     const row=result.data;
     if(!r.equivalent) {
       const source=document.createElement('p');
-      source.textContent=`${result.source==='postgres'?'PostgreSQL':'Redis'}: ${row?'registro encontrado':'leitura não encontrada'}`;
+      source.textContent=`${SOURCE_LABEL[result.source]}: ${row?'registro encontrado':'leitura não encontrada'}`;
       $('reading-detail').append(source);
     }
     if(!row) continue;

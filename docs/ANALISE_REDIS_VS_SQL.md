@@ -198,6 +198,41 @@ O Redis é mais rápido **quando a pergunta foi antecipada na modelagem**: chave
 - **Escrita com a mesma responsabilidade** (`make experimento-trigger`, `scripts/experiment_pg_trigger_rollup.py`): PostgreSQL mantendo o agregado sensor/dia por trigger. O trigger custou 21–41% da vazão do commit assíncrono e o Redis escreveu 1,6–3,3× mais rápido (2 vCPUs, 5M, 1 a 16 clientes). Resultado em `results/benchmark_completo/experimento_trigger.json`; trigger e tabela são removidos ao final.
 - **Ambiente de 12 núcleos** (`results/benchmark_completo/ambiente_B_1M.json`, PostgreSQL 17 e Redis 8 via Docker): com 1 cliente a ordem se mantém; com 32 clientes o PostgreSQL fez 4,3× mais resumos de tudo e 1,4× mais escritas, porque o Redis ocupou ~1 núcleo em todos os níveis.
 
+## 10. Cache-aside: o terceiro tipo (02/12/2026)
+
+O projeto agora compara três formas de usar os bancos para o mesmo problema:
+
+1. **PostgreSQL** sozinho, como fonte oficial.
+2. **Redis como banco**: a massa inteira no Redis, com índices e agregados mantidos pelo Lua (seções anteriores).
+3. **Cache-aside**: o PostgreSQL continua sendo a fonte oficial e o Redis guarda cópias do que é pedido. A leitura procura no Redis; se não acha, consulta o PostgreSQL, devolve e grava a cópia com prazo (TTL de 300 s, `CACHE_TTL_SECONDS`). A escrita grava no PostgreSQL, confirma a transação e só então invalida as cópias.
+
+**Implementação** (`app/cache_aside.py`): cada sensor tem um contador de versão que só cresce. A chave do histórico e do resumo inclui a soma das versões dos sensores consultados, então qualquer escrita em um deles faz as leituras seguintes irem a uma chave nova; a cópia antiga deixa de ser lida e expira pelo TTL. Uma leitura com cache custa uma única ida ao Redis (script Lua). A atualização usa um único `UPDATE ... RETURNING` que devolve o sensor antigo e o novo, porque a leitura pode mudar de sensor. Invalidar antes do `COMMIT` permitiria que outra leitura recolocasse o dado antigo com a versão nova; por isso a ordem é gravar, confirmar e invalidar. As chaves usam o prefixo `iot:cache:` e não tocam no Redis usado como banco. Na API, use `source=cache`; no painel, o botão **PG + cache**. A resposta informa `cache: "hit"` ou `"miss"`. Seis testes (`make test-cache`) cobrem acerto, falta, leitura inexistente, criação, atualização que muda de sensor, exclusão, erros e invalidação total.
+
+**Medição** (`make benchmark-cache`, `results/benchmark_completo/cache_aside_5M.json`, 5M, 2 vCPUs, PostgreSQL 16 e Redis 7). Mediana P50 com 1 cliente, em ms. Acerto: a cópia já está no Redis. Falta: o cache é invalidado antes de cada chamada, fora do tempo medido.
+
+| Operação | PostgreSQL | Redis (banco) | Cache-aside: acerto | Cache-aside: falta |
+|---|---|---|---|---|
+| Busca por ID | 0,076 | 0,057 | 0,065 | 0,216 |
+| Histórico (200) | 0,219 | 0,148 | 0,163 | 0,630 |
+| Resumo de 1 sensor | 1,13 | 0,126 | 0,086 | 1,23 |
+| Resumo de um local | 61,9 | 1,26 | 0,131 | 66,6 |
+| Resumo de tudo | 770,1 | 12,1 | 0,846 | 794,6 |
+| Janela de 45 min | 3,16 | 12,1 | 0,946 | 5,16 |
+| Escrita (ciclo) | 0,879 | 0,349 | 1,20 (PostgreSQL + invalidação) | — |
+
+Com vários clientes (cache quente entre as medições), o resumo de tudo chegou a 2.801 op/s no cache-aside com 16 clientes, contra 96 op/s no Redis como banco e 3,4 op/s no PostgreSQL. O resumo de um local chegou a 15.267 op/s com 4 clientes, contra 956 e 30 op/s. Na escrita, o cache-aside ficou entre 712 e 1.677 ciclos/s, abaixo do PostgreSQL sozinho (1.151 a 2.703) e muito abaixo do Redis como banco (3.161 a 7.881).
+
+**Leitura dos resultados:**
+
+- O acerto é o caminho mais rápido para tudo o que é caro de calcular: o resumo de tudo cai de 770 ms (PostgreSQL) e 12 ms (Redis como banco) para 0,85 ms, porque o cache devolve o resultado pronto em vez de recalcular.
+- Em buscas simples, acerto e Redis como banco empatam, e os dois ficam pouco à frente do PostgreSQL.
+- A falta custa um pouco mais do que ir direto ao PostgreSQL (consulta mais a gravação da cópia). Por isso o ganho real depende da taxa de acerto: na busca por ID percorrendo 5 milhões de leituras quase sem repetição, com 4 clientes e 38% de acerto, o cache-aside fez 8.710 op/s contra 26.341 do PostgreSQL direto; pedindo 1.000 leituras populares, o acerto ficou entre 98% e 100%.
+- A escrita não fica mais rápida: continua sendo a do PostgreSQL, com a invalidação a mais. Quem escreve rápido é o Redis como banco.
+- O cache-aside não depende do Lua para calcular resumos, então não sofre o gargalo de uma thread do Redis nos resumos pesados; o custo pesado acontece só na falta, no PostgreSQL.
+- Cuidado próprio do padrão: dado velho. Aqui a versão por sensor resolve para as escritas feitas pela aplicação; uma escrita feita direto no banco, sem passar pela aplicação, só aparece quando o TTL vence.
+
+A escrita foi medida de novo logo depois da primeira execução, intercalando as três fontes, porque a célula do PostgreSQL com 1 cliente teve uma parada de fsync (detalhe no campo `rerun_note` do JSON). Gráficos: `make graficos-cache` gera `tres_tipos.png` (latência) e `tres_tipos_escala.png` (concorrência).
+
 ## Reprodução
 
 ```bash
@@ -208,4 +243,7 @@ make benchmark-completo LABEL=docker_1M
 python3 -m scripts.diagnose_http --output results/benchmark_completo/http.json --repetitions 30
 make verificar-equivalencia  # altera e restaura a massa; rodar sem outras escritas
 make experimento-trigger
+make up && make test-cache    # cache-aside: reconstrói a imagem e roda os testes
+make benchmark-cache LABEL=cache_aside_1M
+make graficos-cache LABEL=cache_aside_1M
 ```

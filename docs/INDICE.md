@@ -2,6 +2,8 @@
 
 Novo foco implementado: [Central de estado atual e alertas: modelo, comandos, demonstração e comparação](CENTRAL_ESTADO_ALERTAS.md).
 
+Atualização de 02/12: [Cache-aside, o terceiro tipo: PostgreSQL como fonte e Redis como cache, com resultados](ANALISE_REDIS_VS_SQL.md#10-cache-aside-o-terceiro-tipo-02122026).
+
 Atualização de 19/11: [Otimização Redis: estrutura, comandos, novos testes e limites](OTIMIZACAO_REDIS.md).
 
 [Diagnóstico de desempenho: por que Redis perde em algumas consultas e como remodelar](DIAGNOSTICO_DESEMPENHO.md).

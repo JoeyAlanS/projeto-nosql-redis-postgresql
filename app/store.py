@@ -351,5 +351,10 @@ def store(source, redis_mode='auto'):
             yield PostgresStore(c)
     elif source == "redis":
         yield RedisStore(redis_pooled(), optimized={'auto': None, 'baseline': False, 'optimized': True}[redis_mode])
+    elif source == "cache":
+        # Cache-aside: PostgreSQL como fonte oficial, Redis como cópia com prazo.
+        from app.cache_aside import CacheAsideStore
+        with pg_pool().connection() as c:
+            yield CacheAsideStore(PostgresStore(c), redis_pooled())
     else:
-        raise Invalid("Fonte deve ser postgres ou redis")
+        raise Invalid("Fonte deve ser postgres, redis ou cache")

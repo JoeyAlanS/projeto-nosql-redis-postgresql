@@ -15,6 +15,10 @@ Regras aplicadas igualmente às duas tecnologias:
 Métricas: média, P50, P95, P99, máximo, operações/s, CPU do servidor por
 operação (quando os processos do servidor são visíveis em /proc ou, no Redis,
 via INFO cpu) e memória ocupada por cada banco.
+
+Variante ``cache_aside``: PostgreSQL como fonte e Redis como cache na frente
+(app/cache_aside.py). Cada célula informa acertos e faltas do cache; o cache
+fica quente entre as células, como numa aplicação em uso.
 """
 import argparse
 import json
@@ -45,6 +49,11 @@ def percentile(values, p):
 # ---------------------------------------------------------------- variantes
 def open_store(variant):
     """Abre conexão e store da variante (fora do tempo medido)."""
+    if variant == 'cache_aside':
+        from app.cache_aside import CacheAsideStore
+        conn = pg_connect()
+        conn.autocommit = True  # o COMMIT acontece antes da invalidação
+        return conn, CacheAsideStore(PostgresStore(conn), redis_connect())
     if variant.startswith('postgres'):
         conn = pg_connect()
         conn.autocommit = True  # cada escrita é uma transação própria, como na API
@@ -106,7 +115,7 @@ def write_cycle(store, worker, i, sensors):
 # ------------------------------------------------------------ processo cliente
 def backend_cpu(conn, variant):
     """CPU do processo servidor desta conexão PostgreSQL (se visível em /proc)."""
-    if not variant.startswith('postgres'):
+    if not (variant.startswith('postgres') or variant == 'cache_aside'):
         return None
     try:
         return cpu_seconds([conn.info.backend_pid]) if Path(f'/proc/{conn.info.backend_pid}').exists() else None
@@ -123,6 +132,8 @@ def worker_main(variant, op_name, worker, seconds, warmup, barrier, queue, load)
             for i in range(warmup):
                 write_cycle(store, worker + 1000, i, sensors)
             cpu0 = backend_cpu(conn, variant)
+            if hasattr(store, 'hits'):
+                store.hits = store.misses = 0  # o aquecimento não entra na taxa de acerto
             barrier.wait()
             deadline = time.perf_counter() + seconds
             i = 0
@@ -140,6 +151,8 @@ def worker_main(variant, op_name, worker, seconds, warmup, barrier, queue, load)
             for i in range(warmup):
                 run_read(store, ops_builder(i))
             cpu0 = backend_cpu(conn, variant)
+            if hasattr(store, 'hits'):
+                store.hits = store.misses = 0  # o aquecimento não entra na taxa de acerto
             barrier.wait()
             deadline = time.perf_counter() + seconds
             lat = []
@@ -158,7 +171,8 @@ def worker_main(variant, op_name, worker, seconds, warmup, barrier, queue, load)
         finished = time.perf_counter()
         cpu1 = backend_cpu(conn, variant)
         cpu = cpu1 - cpu0 if cpu0 is not None and cpu1 is not None else None
-        queue.put((worker, ops, samples, finished, cpu))
+        stats = store.stats() if hasattr(store, 'stats') else None  # acertos/faltas do cache
+        queue.put((worker, ops, samples, finished, cpu, stats))
     finally:
         conn.close()
 
@@ -221,12 +235,12 @@ def run_cell(variant, op_name, clients, seconds, warmup, load, rd):
     for p in procs:
         p.start()
     barrier.wait(timeout=300)
-    family = 'postgres' if variant.startswith('postgres') else 'redis'
-    rcpu0 = redis_cpu(rd) if family == 'redis' else None
+    family = 'postgres' if variant.startswith('postgres') else 'redis' if variant.startswith('redis') else 'cache'
+    rcpu0 = redis_cpu(rd) if family in ('redis', 'cache') else None
     started = time.perf_counter()
     results = [queue.get(timeout=seconds + 600) for _ in procs]
     finished = max(r[3] for r in results)
-    rcpu1 = redis_cpu(rd) if family == 'redis' else None
+    rcpu1 = redis_cpu(rd) if family in ('redis', 'cache') else None
     for p in procs:
         p.join()
         if p.exitcode != 0:
@@ -234,8 +248,8 @@ def run_cell(variant, op_name, clients, seconds, warmup, load, rd):
     wall = finished - started
     ops = sum(r[1] for r in results)
     groups = {}
-    for _, _, samples, _, _ in results:
-        for k, v in samples.items():
+    for result in results:
+        for k, v in result[2].items():
             groups.setdefault(k, []).extend(v)
     metrics = {}
     for k, v in groups.items():
@@ -243,11 +257,18 @@ def run_cell(variant, op_name, clients, seconds, warmup, load, rd):
                           p95_ms=percentile(v, .95), p99_ms=percentile(v, .99), max_ms=max(v))
     cell = dict(variant=variant, operation=op_name, clients=clients, seconds=wall, operations=ops,
                 ops_per_second=ops / wall, latency=metrics)
+    parts = [r[4] for r in results]
+    pg_used = sum(parts) if all(x is not None for x in parts) else None  # backends das conexões medidas
     if family == 'redis':
         used = rcpu1 - rcpu0  # INFO cpu: processo Redis inteiro (inclui threads de fundo)
+    elif family == 'cache':
+        used = (rcpu1 - rcpu0) + pg_used if pg_used is not None else None  # Redis + backends PostgreSQL
     else:
-        parts = [r[4] for r in results]
-        used = sum(parts) if all(x is not None for x in parts) else None  # backends das conexões medidas
+        used = pg_used
+    stats = [r[5] for r in results if r[5]]
+    if stats:
+        hits, misses = sum(x['hits'] for x in stats), sum(x['misses'] for x in stats)
+        cell['cache'] = dict(hits=hits, misses=misses, hit_rate=hits / max(hits + misses, 1))
     if used is not None:
         cell['server_cpu_seconds'] = used
         cell['server_cpu_ms_per_op'] = used * 1000 / max(ops, 1)
@@ -313,11 +334,11 @@ def main():
         OPS_CACHE.update(ops)
         redis_opt = RedisStore(rd).optimized
         redis_variant = 'redis_optimized' if redis_opt else 'redis_baseline'
-        variants_by_op = {name: ['postgres', redis_variant] for name in ops}
+        variants_by_op = {name: ['postgres', redis_variant, 'cache_aside'] for name in ops}
         for name in ('Q3_resumo_total', 'Q3_resumo_janela_45min', 'Q3_resumo_local', 'Q3_resumo_1_sensor'):
             variants_by_op[name].append('postgres_materialized')
         checked = check_equivalence(load, ops, variants_by_op)
-        variants_by_op['W_crud'] = ['postgres', 'postgres_async', redis_variant]
+        variants_by_op['W_crud'] = ['postgres', 'postgres_async', redis_variant, 'cache_aside']
         selected = args.operations or list(variants_by_op)
         cells = []
         for op_name in selected:

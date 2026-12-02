@@ -76,3 +76,11 @@ verificar-equivalencia:
 	docker compose exec -T app python -m scripts.verify_equivalence_random
 experimento-trigger:
 	docker compose exec -T app python -m scripts.experiment_pg_trigger_rollup
+
+.PHONY: test-cache benchmark-cache graficos-cache
+test-cache:
+	docker compose exec -T app python -m unittest discover -s tests/cache -v
+benchmark-cache:
+	docker compose exec -T app python -m scripts.benchmark_cache --label $${LABEL:-cache_aside}
+graficos-cache:
+	$(PYTHON_GRAFICOS) -m scripts.plot_cache_aside --report results/benchmark_completo/$${LABEL:-cache_aside}.json

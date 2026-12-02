@@ -102,7 +102,7 @@
   <section id="overview">
     <div class="heading"><div><p class="eyebrow">OBSERVATÓRIO DE SENSORES</p><h2>Telemetria do campus</h2><p class="muted">Explore as leituras ambientais e compare o tempo de consulta dos dois bancos.</p></div><button id="refresh" class="secondary">↻ Atualizar</button></div>
     <div class="toolbar">
-      <div><span class="label">Fonte de dados</span><div class="source-switch" role="group" aria-label="Fonte de dados"><button data-source="postgres" aria-pressed="true">PostgreSQL</button><button data-source="redis" aria-pressed="false">Redis</button></div></div>
+      <div><span class="label">Fonte de dados</span><div class="source-switch" role="group" aria-label="Fonte de dados"><button data-source="postgres" aria-pressed="true">PostgreSQL</button><button data-source="redis" aria-pressed="false">Redis</button><button data-source="cache" aria-pressed="false" title="PostgreSQL com cache-aside no Redis">PG + cache</button></div></div>
       <label>Local<select id="location"><option value="">Todos os locais</option></select></label>
       <label>Sensor<select id="sensor"><option value="">Todos os sensores</option></select></label>
       <label>De (UTC)<input id="start" type="datetime-local" step="60"></label>
@@ -120,7 +120,7 @@
     <article class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">EVOLUÇÃO DA TEMPERATURA</p><h2 id="history-title">Histórico do sensor</h2></div><span id="history-time" class="timing">—</span></div><div id="chart" aria-live="polite"></div><div class="chart-note"><span><i class="line-key"></i> Temperatura (°C)</span><span id="history-note">Leituras em ordem cronológica</span></div></article>
   </section>
   <section id="comparison" class="comparison-section">
-    <div class="section-heading"><div><p class="eyebrow">CONSULTA AO VIVO</p><h2>Uma leitura, dois bancos</h2><p class="muted">Busque o mesmo identificador nas duas fontes e confira os resultados.</p></div><div class="lookup"><label for="reading-id">ID da leitura</label><input id="reading-id" type="number" min="1" value="500001"><button id="lookup" class="primary">Comparar agora ↗</button></div></div>
+    <div class="section-heading"><div><p class="eyebrow">CONSULTA AO VIVO</p><h2>Uma leitura, três caminhos</h2><p class="muted">Busque o mesmo identificador no PostgreSQL, no Redis e no PostgreSQL com cache Redis. Na primeira busca o cache vai ao PostgreSQL; repita para ver o acerto.</p></div><div class="lookup"><label for="reading-id">ID da leitura</label><input id="reading-id" type="number" min="1" value="500001"><button id="lookup" class="primary">Comparar agora ↗</button></div></div>
     <div class="comparison-grid"><article class="panel"><div class="panel-head"><h3>Busca por identificador</h3><span id="equivalence" class="badge">Aguardando consulta</span></div><div id="live-bars"></div><p class="small muted">Tempo de acesso ao banco com rede e leitura da resposta. Uma execução por fonte; variações são esperadas.</p></article><article class="panel"><p class="eyebrow">RESULTADO DA CONSULTA</p><div id="reading-detail" class="reading-detail">Selecione uma leitura para consultar os bancos.</div></article></div>
   </section>
   <section id="optimization" aria-labelledby="optimization-title">

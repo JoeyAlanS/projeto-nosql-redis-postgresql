@@ -1,0 +1,79 @@
+ROTEIRO DE APRESENTAÇÃO — REDIS E POSTGRESQL
+20 slides · aproximadamente 20 minutos
+Prévia da versão reduzida, aguardando salvar no Canva. As falas abaixo são sugestões curtas; não é preciso decorar.
+
+OS TRÊS CAMINHOS EM UMA FRASE
+1. PostgreSQL: consulta e mantém os dados em tabelas.
+2. Redis como banco: guarda o estado e o histórico em estruturas próprias.
+3. Redis como cache: PostgreSQL mantém a fonte oficial; Redis guarda cópias de consultas repetidas.
+
+ROTEIRO SLIDE A SLIDE
+
+1. Capa — 20 s (00:00–00:20)
+O que falar: Abra com a pergunta: em quais consultas vale usar PostgreSQL, Redis como banco ou Redis como cache?
+
+2. Conceitos e siglas — 45 s (00:20–01:05)
+O que falar: Explique banco, memória, cache e as métricas. P50 é o tempo mediano; vazão é a quantidade de operações concluídas por segundo.
+
+3. Introdução: chave-valor — 30 s (01:05–01:35)
+O que falar: Use sensor:501 como exemplo de chave. Encontrar um registro é diferente de resumir milhões de registros.
+
+4. Visão geral dos bancos — 40 s (01:35–02:15)
+O que falar: Compare as tabelas e relações do PostgreSQL com as estruturas por chave do Redis. Memcached é só referência teórica.
+
+5. Definição do problema — 60 s (02:15–03:15)
+O que falar: Apresente os mil sensores, dez locais e leituras a cada cinco minutos. O histórico foi testado com 1M e 5M de registros.
+
+6. Arquitetura do Redis — 75 s (03:15–04:30)
+O que falar: Explique RAM, rede e persistência. RDB é uma fotografia; AOF registra escritas. No experimento, Redis usa AOF everysec. Uma consulta PostgreSQL também pode encontrar dados em memória.
+
+7. Modelo relacional — 65 s (04:30–05:35)
+O que falar: Mostre sensores e leituras relacionados. PK identifica a linha, FK relaciona o sensor e UNIQUE impede repetir sensor e instante. Índices ajudam nas buscas.
+
+8. Redis: modelo histórico — 65 s (05:35–06:40)
+O que falar: Explique hash como objeto com campos e sorted set como conjunto ordenado por horário. Lua mantém índices e agregados; a aplicação assume esse trabalho.
+
+9. MEO: Redis na TV — 40 s (06:40–07:20)
+O que falar: Use a MEO como exemplo real de cache. Os 50% citados pertencem ao relato do fornecedor e não ao nosso benchmark.
+
+10. Arquitetura do projeto — 70 s (07:20–08:30)
+O que falar: Apresente as três estratégias da API. PostgreSQL consulta tabelas, Redis consulta estruturas próprias e cache reaproveita respostas do PostgreSQL. As fontes independentes não sincronizam mudanças automaticamente.
+
+11. Melhorias realizadas — 70 s (08:30–09:40)
+O que falar: Mostre as três melhorias: agregados por dia, conversão em lote e conexões reaproveitadas. O Redis faz menos trabalho por consulta; a escrita mantém os agregados.
+
+12. Como medimos — 85 s (09:40–11:05)
+O que falar: Explique o método: mesmas entradas e respostas conferidas, 1M ou 5M armazenados, aquecimento e conexões reutilizadas. Concorrência usa 1, 4, 16 e 32 clientes por 3 segundos. No cache, são 60 amostras sequenciais por leitura e ordem fixa. As diferenças de durabilidade limitam a comparação de escrita.
+
+13. Antes e depois — 80 s (11:05–12:25)
+O que falar: Teste 1, antes/depois: histórico caiu de 0,370 para 0,178 ms no Redis; resumo total caiu de 18,994 para 3,057 ms. Na janela de 45 minutos, PostgreSQL permaneceu mais rápido. Os resumos SQL usam pré-agregação atualizada antes do ensaio.
+
+14. Consultas: 1M e 5M — 80 s (12:25–13:45)
+O que falar: Teste 2, volume: compare 1M e 5M por consulta. Buscar um ID ou devolver 200 leituras usa uma parte da massa. Explique a diferença entre resumo por dia e janela livre, que pode favorecer SQL. Cada painel tem sua escala.
+
+15. Redis como cache — 70 s (13:45–14:55)
+O que falar: Explique cache-aside: acerto devolve cópia; falta consulta PostgreSQL e guarda por 300 segundos. Pelo caminho cache, escrita confirma no PostgreSQL e invalida cópias. Outros caminhos podem deixar cópias antigas até expirar.
+
+16. SQL × Redis × cache — 85 s (14:55–16:20)
+O que falar: Teste 3, três estratégias: em 5M, ID teve 0,076 ms no PostgreSQL, 0,057 no Redis e 0,065 no cache com acerto. Resumo completo teve 770,069, 12,119 e 0,846 ms. A falta de cache ficou em 794,572 ms. Aqui o SQL calcula sobre linhas brutas, diferente dos resumos pré-agregados anteriores. Escrita é um ciclo criar, alterar e excluir.
+
+17. Com vários clientes — 70 s (16:20–17:30)
+O que falar: Teste 4, concorrência: a massa fica em 5M e aumentam os clientes. Resumo repetido com 16 clientes teve cache em 2.801 op/s e 100% de acerto. Com IDs pouco repetidos e 4 clientes, só 37,6% acertaram; o cache ficou abaixo do PostgreSQL direto. Repetição muda a vantagem.
+
+18. Quando usar cada um — 55 s (17:30–18:25)
+O que falar: Retome a tabela: PostgreSQL atende histórico e filtros variados; Redis favorece estruturas prontas; cache favorece repetição. Não existe um vencedor em todas as linhas.
+
+19. O painel ao vivo — 75 s (18:25–19:40)
+O que falar: Demonstre uma leitura nos três caminhos, confira respostas e repita para observar cache. Mostre um resumo. Uma consulta isolada não substitui as medianas. Se mostrar escrita, use o caminho cache e explique a invalidação.
+
+20. Conclusão — 20 s (19:40–20:00)
+O que falar: Conclua: reduzir trabalho e escolher a estrutura adequada explicam os ganhos. Volume, filtros, concorrência e taxa de acerto determinam a melhor estratégia.
+
+LEMBRETES PARA A APRESENTAÇÃO
+• O exemplo da MEO é um relato publicado pelo fornecedor; não é resultado do nosso teste.
+• Os testes apresentados usam 1 milhão ou 5 milhões de leituras; o volume de cada gráfico está identificado.
+• Redis não precisa vencer toda operação. Explique o tipo de consulta e o trabalho feito por cada banco.
+• No slide do cache, “acerto” significa que a cópia foi encontrada; “falta” significa que foi necessário consultar o PostgreSQL.
+• As falas apresentam medições já existentes no projeto; esta revisão do roteiro não executou benchmarks.
+
+Demonstração sugerida: no painel, faça a mesma consulta por PostgreSQL, Redis e cache. Repita a consulta para observar se houve acerto de cache.

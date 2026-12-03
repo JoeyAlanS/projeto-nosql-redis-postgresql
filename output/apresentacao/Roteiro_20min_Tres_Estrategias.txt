@@ -1,0 +1,109 @@
+ROTEIRO DE APRESENTAÇÃO — REDIS E POSTGRESQL
+30 slides · aproximadamente 20 minutos
+Ordem salva e conferida na apresentação original do Canva. As falas abaixo são sugestões curtas; não é preciso decorar.
+
+OS TRÊS CAMINHOS EM UMA FRASE
+1. PostgreSQL: consulta e mantém os dados em tabelas.
+2. Redis como banco: guarda o estado e o histórico em estruturas próprias.
+3. Redis como cache: PostgreSQL mantém a fonte oficial; Redis guarda cópias de consultas repetidas.
+
+ROTEIRO SLIDE A SLIDE
+
+1. Capa — 20 s (00:00–00:20)
+O que falar: Apresente a pergunta do trabalho: quando vale usar PostgreSQL, quando Redis e quando Redis como cache? Vamos comparar o que cada caminho faz.
+
+2. Conceitos e siglas — 30 s (00:20–00:50)
+O que falar: Explique só o essencial: banco guarda dados; chave é um nome para encontrar um dado; cache é uma cópia rápida; RAM é a memória do computador. Mediana é o valor do meio dos tempos.
+
+3. Introdução: chave-valor — 25 s (00:50–01:15)
+O que falar: Uma chave funciona como uma etiqueta única. Por exemplo, sensor:501 aponta para os dados daquele sensor. Encontrar uma chave é diferente de calcular um resumo de milhões de leituras.
+
+4. Visão geral dos bancos — 30 s (01:15–01:45)
+O que falar: PostgreSQL organiza dados em tabelas ligadas. Redis organiza valores por chaves e pode manter os dados na memória. Memcached aparece como referência de cache; não foi testado.
+
+5. Definição do problema — 40 s (01:45–02:25)
+O que falar: Nosso exemplo simula mil sensores em dez locais, enviando leituras a cada cinco minutos. Testamos histórico de um e cinco milhões de leituras; a central atual guarda mil estados.
+
+6. Arquitetura do Redis — 45 s (02:25–03:10)
+O que falar: Redis recebe pedidos pela rede e mantém os dados principalmente na RAM. Pode gravar cópias ou um registro das mudanças em disco para recuperação.
+
+7. Modelo relacional — 35 s (03:10–03:45)
+O que falar: No PostgreSQL, sensores e leituras ficam em tabelas relacionadas. Chaves e índices ajudam a encontrar linhas e manter os vínculos corretos.
+
+8. Redis: modelo histórico — 40 s (03:45–04:25)
+O que falar: No Redis, usamos objetos com campos e listas ordenadas por horário. A aplicação também mantém estruturas para encontrar as leituras de cada sensor.
+
+9. Comparação dos modelos — 25 s (04:25–04:50)
+O que falar: A comparação mostra o custo de cada desenho. PostgreSQL organiza relações e índices; no Redis, parte dessa organização fica a cargo do código do projeto.
+
+10. Redis por dentro — 45 s (04:50–05:35)
+O que falar: Redis processa comandos de forma serial na instância usada. Um comando muito trabalhoso pode atrasar os seguintes, mesmo que os dados estejam na memória.
+
+11. MEO: Redis na TV — 30 s (05:35–06:05)
+O que falar: A MEO relata usar Redis como cache para atender acessos repetidos à TV. O resultado citado é do estudo de caso da empresa, não do nosso teste.
+
+12. Axis Bank: dados atuais — 30 s (06:05–06:35)
+O que falar: O Axis Bank descreve usar integração para atualizar dados que o aplicativo consulta. O exemplo mostra um dado preparado para leitura; não é um benchmark nosso.
+
+13. Arquitetura do projeto — 45 s (06:35–07:20)
+O que falar: A aplicação oferece três caminhos: PostgreSQL, Redis como banco e PostgreSQL com Redis como cache. São três estratégias usando dois bancos.
+
+14. Revisão de 01/12 — 35 s (07:20–07:55)
+O que falar: A equipe ajustou a estrutura dos dados, a leitura em lote e o reaproveitamento de conexões. A ideia foi reduzir trabalho mantendo respostas equivalentes.
+
+15. Redis: nova estrutura v2 — 40 s (07:55–08:35)
+O que falar: Na nova estrutura Redis, dados do mesmo dia são agrupados para serem lidos em lote. O resumo de um milhão caiu de cerca de 19 para 3 milissegundos no ensaio.
+
+16. Como medimos — 50 s (08:35–09:25)
+O que falar: Antes de ver números, explique o método: mesma massa e mesmas respostas. Variamos a quantidade de clientes e medimos tempos ou operações por segundo.
+
+17. Otimização final: antes/depois — 45 s (09:25–10:10)
+O que falar: Este gráfico compara a versão antiga e a otimizada. O Redis melhorou em algumas consultas, mas na janela de 45 minutos o PostgreSQL foi mais rápido.
+
+18. Consultas: 1M e 5M — 40 s (10:10–10:50)
+O que falar: Comparamos um e cinco milhões de leituras. Buscar um registro ou retornar 200 linhas não significa ler a massa inteira; cada gráfico mede uma consulta diferente.
+
+19. Quem vence cada operação — 30 s (10:50–11:20)
+O que falar: Não há um vencedor em tudo. Chaves e resumos preparados favorecem algumas leituras; filtros e agregações podem favorecer o PostgreSQL.
+
+20. Escalabilidade (1M) — 40 s (11:20–12:00)
+O que falar: Aqui a massa fica em um milhão e aumentamos os clientes. O teste mostra como cada banco reage quando recebe mais trabalho ao mesmo tempo.
+
+21. Carga HTTP: efeito do pool — 35 s (12:00–12:35)
+O que falar: O teste HTTP também mede a aplicação e as conexões. Reutilizar conexões nos dois caminhos reduziu a diferença neste cenário de busca por ID.
+
+22. Estado atual: novo modelo — 30 s (12:35–13:05)
+O que falar: A central guarda o estado mais recente e resumos de mil sensores. É uma tarefa diferente de consultar o histórico completo de milhões de leituras.
+
+23. Resultados da nova central — 35 s (13:05–13:40)
+O que falar: Neste ensaio curto da central, o Redis teve menor mediana nas cinco operações. É um resultado desse ambiente, não uma garantia para qualquer carga.
+
+24. Redis como cache — 55 s (13:40–14:35)
+O que falar: Cache guarda cópias das respostas. Se encontra uma cópia, responde rápido; se não encontra, consulta PostgreSQL e salva a resposta. Cache cheio ou falta podem mudar o resultado.
+
+25. SQL × Redis × cache — 65 s (14:35–15:40)
+O que falar: Agora compare os três caminhos. O acerto do cache reutiliza uma resposta pronta; a falta precisa consultar o PostgreSQL. Aqui o SQL calcula o resumo a partir das linhas brutas.
+
+26. Com vários clientes — 45 s (15:40–16:25)
+O que falar: Com muitos clientes, cache funciona melhor quando as pessoas repetem consultas populares. Com IDs variados, a taxa de acerto cai e o cache pode perder para o banco direto.
+
+27. Por que cada um vence — 45 s (16:25–17:10)
+O que falar: Redis é bom quando a aplicação sabe a chave ou já mantém o resultado pronto. PostgreSQL ajuda em filtros e consultas variadas. Rede, CPU e conexões também contam.
+
+28. Quando usar cada um — 35 s (17:10–17:45)
+O que falar: Use PostgreSQL para histórico relacionado e consultas variadas; Redis para estado ou estruturas prontas; cache quando as consultas se repetem. Cada escolha tem custo de memória e atualização.
+
+29. O painel ao vivo — 95 s (17:45–19:20)
+O que falar: Na demonstração, faça a mesma leitura nas três opções e compare o retorno. Repita a consulta e mostre se o cache acertou. Uma execução não substitui o benchmark.
+
+30. Conclusão — 40 s (19:20–20:00)
+O que falar: Feche retomando a pergunta. O melhor caminho depende do tipo de consulta, da repetição e da concorrência. Os resultados mostram vantagens específicas, não um vencedor universal.
+
+LEMBRETES PARA A APRESENTAÇÃO
+• Os exemplos da MEO e do Axis Bank são relatos publicados pelas empresas; não são resultados do nosso teste.
+• Os testes de histórico usam 1 milhão ou 5 milhões de leituras; a central usa 1.000 estados atuais. São cargas diferentes.
+• Redis não precisa vencer toda operação. Explique o tipo de consulta e o trabalho feito por cada banco.
+• No slide do cache, “acerto” significa que a cópia foi encontrada; “falta” significa que foi necessário consultar o PostgreSQL.
+• As falas apresentam medições já existentes no projeto; esta revisão do roteiro não executou benchmarks.
+
+Demonstração sugerida: no painel, faça a mesma consulta por PostgreSQL, Redis e cache. Repita a consulta para observar se houve acerto de cache.

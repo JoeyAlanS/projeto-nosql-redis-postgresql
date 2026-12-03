@@ -1,4 +1,4 @@
-.PHONY: up load verify benchmark test test-tools check browser audit logs stop package all crud exemplos-redis test-exemplos-redis escala graficos
+.PHONY: dashboard up load verify benchmark test test-tools check browser audit logs stop package all crud exemplos-redis test-exemplos-redis escala graficos
 PYTHON_GRAFICOS ?= .venv-graficos/bin/python
 .NOTPARALLEL: all check
 .PHONY: otimizar-redis benchmark-otimizado test-otimizacao timeseries graficos-otimizacao
@@ -22,6 +22,9 @@ diagnostico:
 	docker compose exec -T app python -m scripts.diagnose_latency --output results/diagnostico/reproducao
 up:
 	docker compose up -d --build --wait
+dashboard:
+	docker compose up -d --build --wait app
+	@echo "Dashboard atualizada: http://127.0.0.1:8000 (recarregue a página)"
 load:
 	docker compose exec -T app python -m scripts.load --records 1000000
 verify:

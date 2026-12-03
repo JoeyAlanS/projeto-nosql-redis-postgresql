@@ -44,6 +44,7 @@ A dashboard e os testes passaram a comparar só três cenários: **PostgreSQL pu
 
 - `make benchmark-tres-cenarios` mede Q1, Q2 e Q3 nos três cenários (1 cliente e 1, 4, 16 e 32 clientes) e salva `results/tres_cenarios/`; rode três vezes com `LABEL=tres_cenarios_r2` e `LABEL=tres_cenarios_r3` para as medianas das rodadas.
 - `make graficos-tres-cenarios` gera os gráficos e o `resumo.json` lido pela dashboard (`/api/tres-cenarios`).
+- `make dashboard` reconstrói e reinicia só a API e abre a dashboard atualizada em http://127.0.0.1:8000. A pasta `web/` fica montada no contêiner, então depois disso basta recarregar a página quando a dashboard mudar.
 - `make graficos-slides` gera as figuras dos slides em `results/tres_cenarios/slides/` (barras com legenda e critério "menor é melhor" ou "maior é melhor").
 - Escala 1M × 5M: a mesma bateria rodou numa base separada com 1 milhão de leituras (`*_1M.json`, 3 rodadas). Para repetir, carregue a massa com `scripts.load --records 1000000` e `scripts.optimize_redis` numa base e num Redis próprios e rode `scripts.benchmark_tres_cenarios` com a mesma `--label`. A figura `escala_1M_5M.png` compara as duas massas (menor é melhor).
 - Na dashboard (**http://localhost:8000**): telemetria nos três cenários, comparação ao vivo de Q1, Q2 e Q3 e a tabela com os resultados medidos.

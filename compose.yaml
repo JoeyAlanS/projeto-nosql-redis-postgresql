@@ -39,6 +39,8 @@ services:
     volumes:
       - ./data:/app/data
       - ./results:/app/results
+      # A dashboard lê os arquivos da pasta web direto do projeto: mudou, recarregou.
+      - ./web:/app/web:ro
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}

@@ -217,6 +217,15 @@ def delete_reading(reading_id: ReadingPath, source: HistorySource):
     return mutate(source, "delete", reading_id=reading_id)
 
 
+@app.middleware("http")
+async def no_stale_dashboard(request, call_next):
+    """Evita que o navegador mostre uma versão antiga da dashboard depois de uma atualização."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/")
 def index():
     return FileResponse(ROOT / "web/index.html")

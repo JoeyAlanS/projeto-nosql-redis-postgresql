@@ -89,8 +89,10 @@ graficos-arquitetura:
 prints:
 	$(PYTHON_GRAFICOS) -m scripts.capture_prints
 
-.PHONY: benchmark-tres-cenarios graficos-tres-cenarios
+.PHONY: benchmark-tres-cenarios graficos-tres-cenarios graficos-slides
 benchmark-tres-cenarios:
 	docker compose exec -T app python -m scripts.benchmark_tres_cenarios --label $${LABEL:-tres_cenarios}
 graficos-tres-cenarios:
 	$(PYTHON_GRAFICOS) -m scripts.plot_tres_cenarios
+graficos-slides:
+	$(PYTHON_GRAFICOS) -m scripts.plot_slides

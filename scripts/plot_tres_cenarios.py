@@ -64,8 +64,9 @@ def gain(ratio):
 
 
 # ------------------------------------------------------------------ dados
-def load():
-    runs = [json.loads(p.read_text()) for p in sorted(SRC.glob("tres_cenarios*_5M.json"))]
+def load(size="5M"):
+    files = sorted(SRC.glob(f"tres_cenarios*_{size}.json"))
+    runs = [json.loads(p.read_text()) for p in files]
     if not runs:
         raise SystemExit("Rode antes: python -m scripts.benchmark_tres_cenarios")
     latency = {}
@@ -92,7 +93,7 @@ def load():
     meta = runs[0]
     return dict(rounds=len(runs), records=meta["records"], sensors=meta["sensors"], reps=meta["reps_latency"],
                 clients=meta["clients"], seconds=meta["seconds_per_cell"], environment=meta["environment"],
-                ttl=meta["cache_ttl_seconds"], files=[p.name for p in sorted(SRC.glob("tres_cenarios*_5M.json"))],
+                ttl=meta["cache_ttl_seconds"], files=[p.name for p in files],
                 latency=latency, concurrency=concurrency)
 
 
@@ -400,13 +401,20 @@ def axis_fluxo():
     save(fig, "axis_fluxo.png")
 
 
-def main():
-    d = load()
-    OUT.mkdir(parents=True, exist_ok=True)
+def write_resumo(d, name):
     resumo = dict(d)
     resumo["concurrency"] = {q: {v: {str(n): e for n, e in x.items()} for v, x in vs.items()}
                              for q, vs in d["concurrency"].items()}
-    (OUT / "resumo.json").write_text(json.dumps(resumo, ensure_ascii=False, indent=1) + "\n")
+    (OUT / name).write_text(json.dumps(resumo, ensure_ascii=False, indent=1) + "\n")
+
+
+def main():
+    d = load()
+    OUT.mkdir(parents=True, exist_ok=True)
+    write_resumo(d, "resumo.json")
+    # Mesma bateria na massa de 1 milhão (base iot1m), usada na comparação de escala.
+    if sorted(SRC.glob("tres_cenarios*_1M.json")):
+        write_resumo(load("1M"), "resumo_1M.json")
     antes_depois(d)
     concorrencia(d)
     cache_aside_fluxo(d)

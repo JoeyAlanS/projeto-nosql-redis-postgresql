@@ -43,10 +43,8 @@
   </section>
   <section id="results">
     <div class="section-heading"><div><p class="eyebrow">MEDIÇÕES REPRODUZÍVEIS</p><h2>Resultados dos testes</h2><p id="results-description" class="muted">Carregando resultados…</p></div><div class="legend"><span><i class="pg-key"></i> PostgreSQL puro</span><span><i class="redis-key"></i> Redis otimizado</span><span><i class="cache-key"></i> PostgreSQL + Redis</span></div></div>
-    <div class="results-grid">
-      <article class="panel"><h3>Tempo por consulta · 1 cliente</h3><p class="small muted">Mediana (P50). Menor é melhor; o mais rápido de cada linha fica em destaque.</p><div id="results-latency" class="table-scroll"></div></article>
-      <article class="panel"><h3>Vazão com 32 clientes</h3><p class="small muted">Operações por segundo. Maior é melhor.</p><div id="results-concurrency" class="table-scroll"></div></article>
-    </div>
+    <div class="results-block" id="results-latency-block"><div class="results-head"><h3>Tempo por consulta <span class="muted">· 1 cliente, mediana</span></h3><span class="criterion">↓ Menor é melhor</span></div><div id="results-latency" class="results-cards"></div></div>
+    <div class="results-block"><div class="results-head"><h3>Vazão com 32 clientes <span class="muted">· consultas por segundo</span></h3><span class="criterion">↑ Maior é melhor</span></div><div id="results-concurrency" class="results-cards"></div></div>
     <p class="footnote" id="dataset-info"></p>
   </section>
   <footer>Observatório IoT <span>Projeto 3 · Bancos de Dados NoSQL · 2026</span></footer>

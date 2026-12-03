@@ -14,7 +14,7 @@ const fmt = value => value.toLocaleString('pt-BR');
  const records=meta.load.records;
  await page.goto('http://localhost:8000',{waitUntil:'networkidle'});
  await page.waitForFunction(n=>document.getElementById('count').textContent===n,fmt(records));
- await page.waitForFunction(()=>document.querySelectorAll('#results-latency tbody tr').length===3&&document.querySelectorAll('#results-concurrency tbody tr').length===3);
+ await page.waitForFunction(()=>document.querySelectorAll('#results-latency .result-card').length===3&&document.querySelectorAll('#results-concurrency .result-card').length===3);
  const initial=await page.locator('#count').innerText();
  await page.screenshot({path:path.join(evidence,'dashboard_completo.png'),fullPage:true});
  await page.selectOption('#location','Biblioteca');

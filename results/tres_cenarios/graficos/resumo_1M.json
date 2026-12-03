@@ -1,0 +1,325 @@
+{
+ "rounds": 3,
+ "records": 1000000,
+ "sensors": 1000,
+ "reps": 60,
+ "clients": [
+  1,
+  4,
+  16,
+  32
+ ],
+ "seconds": 3.0,
+ "environment": {
+  "cpus": 2,
+  "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+  "redis": "7.0.15"
+ },
+ "ttl": 300,
+ "files": [
+  "tres_cenarios_1M.json",
+  "tres_cenarios_r2_1M.json",
+  "tres_cenarios_r3_1M.json"
+ ],
+ "latency": {
+  "Q1": {
+   "label": "Busca por ID",
+   "postgres": {
+    "p50_ms": 0.0666915,
+    "min": 0.064301,
+    "max": 0.0670515,
+    "p95_ms": 0.088792
+   },
+   "redis_optimized": {
+    "p50_ms": 0.049797999999999995,
+    "min": 0.047974,
+    "max": 0.053808499999999995,
+    "p95_ms": 0.060472
+   },
+   "cache_hit": {
+    "p50_ms": 0.0554645,
+    "min": 0.053568,
+    "max": 0.0574225,
+    "p95_ms": 0.07649
+   },
+   "cache_miss": {
+    "p50_ms": 0.18438,
+    "min": 0.1733005,
+    "max": 0.186386,
+    "p95_ms": 0.238786
+   }
+  },
+  "Q2": {
+   "label": "Histórico (200 leituras)",
+   "postgres": {
+    "p50_ms": 0.207849,
+    "min": 0.20303749999999998,
+    "max": 0.2094995,
+    "p95_ms": 0.253547
+   },
+   "redis_optimized": {
+    "p50_ms": 0.15399249999999998,
+    "min": 0.145374,
+    "max": 0.1541005,
+    "p95_ms": 0.184257
+   },
+   "cache_hit": {
+    "p50_ms": 0.1657095,
+    "min": 0.1537395,
+    "max": 0.16796149999999999,
+    "p95_ms": 0.199289
+   },
+   "cache_miss": {
+    "p50_ms": 0.5465150000000001,
+    "min": 0.49632750000000003,
+    "max": 0.565362,
+    "p95_ms": 0.683203
+   }
+  },
+  "Q3": {
+   "label": "Resumo de todas as leituras",
+   "postgres": {
+    "p50_ms": 103.1827945,
+    "min": 103.0827705,
+    "max": 103.64791249999999,
+    "p95_ms": 122.762986
+   },
+   "redis_optimized": {
+    "p50_ms": 2.6734475,
+    "min": 2.574972,
+    "max": 2.9079509999999997,
+    "p95_ms": 3.143856
+   },
+   "cache_hit": {
+    "p50_ms": 0.546234,
+    "min": 0.520894,
+    "max": 0.6103935,
+    "p95_ms": 0.69949
+   },
+   "cache_miss": {
+    "p50_ms": 101.1272315,
+    "min": 100.641301,
+    "max": 106.6093915,
+    "p95_ms": 125.930756
+   }
+  }
+ },
+ "concurrency": {
+  "Q1": {
+   "cache_aside": {
+    "1": {
+     "ops_per_second": 15467.057268540115,
+     "p50_ms": 0.058027,
+     "rounds": 3,
+     "cache_hit_rate": 0.9785115416945062
+    },
+    "4": {
+     "ops_per_second": 31023.81944614506,
+     "p50_ms": 0.117698,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "16": {
+     "ops_per_second": 29680.13670306153,
+     "p50_ms": 0.471836,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "32": {
+     "ops_per_second": 27831.884062533187,
+     "p50_ms": 1.049277,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    }
+   },
+   "postgres": {
+    "1": {
+     "ops_per_second": 12692.153575058399,
+     "p50_ms": 0.071469,
+     "rounds": 3
+    },
+    "4": {
+     "ops_per_second": 32096.80410510929,
+     "p50_ms": 0.105673,
+     "rounds": 3
+    },
+    "16": {
+     "ops_per_second": 26122.808334673507,
+     "p50_ms": 0.509927,
+     "rounds": 3
+    },
+    "32": {
+     "ops_per_second": 23718.082702336622,
+     "p50_ms": 1.2600449999999999,
+     "rounds": 3
+    }
+   },
+   "redis_optimized": {
+    "1": {
+     "ops_per_second": 18515.905860706425,
+     "p50_ms": 0.0506175,
+     "rounds": 3
+    },
+    "4": {
+     "ops_per_second": 36150.21812751609,
+     "p50_ms": 0.099199,
+     "rounds": 3
+    },
+    "16": {
+     "ops_per_second": 33436.80594198189,
+     "p50_ms": 0.503173,
+     "rounds": 3
+    },
+    "32": {
+     "ops_per_second": 28093.204484986567,
+     "p50_ms": 0.9177744999999999,
+     "rounds": 3
+    }
+   }
+  },
+  "Q2": {
+   "cache_aside": {
+    "1": {
+     "ops_per_second": 4723.736156490046,
+     "p50_ms": 0.164619,
+     "rounds": 3,
+     "cache_hit_rate": 0.9296351189215893
+    },
+    "4": {
+     "ops_per_second": 11077.500124951097,
+     "p50_ms": 0.310778,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "16": {
+     "ops_per_second": 9479.672501983763,
+     "p50_ms": 1.645616,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "32": {
+     "ops_per_second": 9350.813351081242,
+     "p50_ms": 3.3334235,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    }
+   },
+   "postgres": {
+    "1": {
+     "ops_per_second": 4292.826388084288,
+     "p50_ms": 0.217897,
+     "rounds": 3
+    },
+    "4": {
+     "ops_per_second": 9889.510052124284,
+     "p50_ms": 0.3709935,
+     "rounds": 3
+    },
+    "16": {
+     "ops_per_second": 8030.988381362859,
+     "p50_ms": 1.688852,
+     "rounds": 3
+    },
+    "32": {
+     "ops_per_second": 6776.303236825452,
+     "p50_ms": 4.020835,
+     "rounds": 3
+    }
+   },
+   "redis_optimized": {
+    "1": {
+     "ops_per_second": 5898.116663477644,
+     "p50_ms": 0.155259,
+     "rounds": 3
+    },
+    "4": {
+     "ops_per_second": 12522.803746071322,
+     "p50_ms": 0.30365,
+     "rounds": 3
+    },
+    "16": {
+     "ops_per_second": 9968.572169406523,
+     "p50_ms": 1.565813,
+     "rounds": 3
+    },
+    "32": {
+     "ops_per_second": 8804.3043393649,
+     "p50_ms": 3.785792,
+     "rounds": 3
+    }
+   }
+  },
+  "Q3": {
+   "cache_aside": {
+    "1": {
+     "ops_per_second": 1474.422723383981,
+     "p50_ms": 0.5997985,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "4": {
+     "ops_per_second": 2813.763754263882,
+     "p50_ms": 1.389505,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "16": {
+     "ops_per_second": 3151.5376084576446,
+     "p50_ms": 4.727393,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    },
+    "32": {
+     "ops_per_second": 3732.1123360467204,
+     "p50_ms": 8.139808,
+     "rounds": 3,
+     "cache_hit_rate": 1.0
+    }
+   },
+   "postgres": {
+    "1": {
+     "ops_per_second": 9.738966440298467,
+     "p50_ms": 102.116935,
+     "rounds": 3
+    },
+    "4": {
+     "ops_per_second": 19.246748522951922,
+     "p50_ms": 203.8823185,
+     "rounds": 3
+    },
+    "16": {
+     "ops_per_second": 19.13459015627943,
+     "p50_ms": 814.1820345,
+     "rounds": 3
+    },
+    "32": {
+     "ops_per_second": 18.38823508588651,
+     "p50_ms": 1592.544887,
+     "rounds": 3
+    }
+   },
+   "redis_optimized": {
+    "1": {
+     "ops_per_second": 409.1259603396931,
+     "p50_ms": 2.3681775,
+     "rounds": 3
+    },
+    "4": {
+     "ops_per_second": 466.928875463394,
+     "p50_ms": 8.379365,
+     "rounds": 3
+    },
+    "16": {
+     "ops_per_second": 467.7492764265823,
+     "p50_ms": 33.87263,
+     "rounds": 3
+    },
+    "32": {
+     "ops_per_second": 453.83197147147445,
+     "p50_ms": 68.1557605,
+     "rounds": 3
+    }
+   }
+  }
+ }
+}

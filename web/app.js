@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const n = value => Number(value).toLocaleString('pt-BR');
 const dec = (value, digits = 2) => Number(value).toLocaleString('pt-BR', {minimumFractionDigits: digits, maximumFractionDigits: digits});
-const ms = value => `${dec(value, 3)} ms`;
+const ms = value => `${dec(value, value < 1 ? 3 : value < 10 ? 2 : value < 100 ? 1 : 0)} ms`;
 const state = {source: 'postgres', sensors: [], load: null, controller: null};
 const SOURCE_LABEL = {postgres: 'PostgreSQL puro', redis: 'Redis otimizado', cache: 'PostgreSQL + Redis'};
 const REDIS_MODE = 'optimized'; // os três cenários: PostgreSQL puro, Redis otimizado e PostgreSQL com Redis
@@ -119,28 +119,24 @@ async function lookup() {
     }
   } catch(e) {error(e.message);} finally {$('lookup').disabled=false;}
 }
-function resultsTable(headers, rows, best) {
-  const table=document.createElement('table');table.className='scale-table results-table';
-  const head=table.createTHead().insertRow();
-  for(const title of headers) {const cell=document.createElement('th');cell.scope='col';cell.textContent=title;head.append(cell);}
-  const body=table.createTBody();
-  rows.forEach((values,i)=>{const row=body.insertRow();values.forEach((value,j)=>{const cell=row.insertCell();cell.textContent=value;if(j===best[i])cell.className='best';});});
-  return table;
+const SCENARIOS=[['postgres','PostgreSQL puro'],['redis','Redis otimizado'],['cache','PostgreSQL + Redis']];
+const QUERY_NAMES=[['Q1','Busca por ID'],['Q2','Histórico (200 leituras)'],['Q3','Resumo de tudo']];
+function resultCard(q, name, values, format, better, note) {
+  const card=document.createElement('article');card.className='result-card';
+  const best=better==='min'?Math.min(...values):Math.max(...values);
+  const max=Math.max(...values,1e-9);
+  card.innerHTML=`<h4><span>${q}</span> ${name}</h4>`+values.map((v,i)=>`<div class="result-row${v===best?' best':''}"><span>${SCENARIOS[i][1]}</span><div class="result-track"><div class="bar-fill ${SCENARIOS[i][0]}" style="width:${Math.max(v/max*100,1.5)}%"></div></div><strong>${format(v)}</strong></div>`).join('')+(note?`<p class="result-note">${note}</p>`:'');
+  return card;
 }
 async function results() {
   try {
     const r=await api('/api/tres-cenarios');
-    const queries=[['Q1','Busca por ID'],['Q2','Histórico (200)'],['Q3','Resumo de tudo']];
-    const lat=queries.map(([q,name])=>{const L=r.latency[q];return [L.postgres.p50_ms,L.redis_optimized.p50_ms,L.cache_hit.p50_ms,L.cache_miss.p50_ms];});
-    $('results-latency').replaceChildren(resultsTable(['Consulta','PostgreSQL puro','Redis otimizado','PG + Redis (acerto)','PG + Redis (falta)'],
-      queries.map(([q,name],i)=>[`${q} · ${name}`,...lat[i].map(ms)]),
-      lat.map(v=>1+v.slice(0,3).indexOf(Math.min(...v.slice(0,3))))));
+    $('results-latency').replaceChildren(...QUERY_NAMES.map(([q,name])=>{const L=r.latency[q];
+      return resultCard(q,name,[L.postgres.p50_ms,L.redis_optimized.p50_ms,L.cache_hit.p50_ms],ms,'min',`Cache na 1ª consulta (falta): ${ms(L.cache_miss.p50_ms)}`);}));
     const top=Math.max(...r.clients);
-    const conc=queries.map(([q])=>['postgres','redis_optimized','cache_aside'].map(v=>r.concurrency[q][v][top].ops_per_second));
-    $('results-concurrency').replaceChildren(resultsTable(['Consulta','PostgreSQL puro','Redis otimizado','PG + Redis'],
-      queries.map(([q,name],i)=>[`${q} · ${name}`,...conc[i].map(v=>dec(v,v<10?1:0))]),
-      conc.map(v=>1+v.indexOf(Math.max(...v)))));
-    $('results-description').textContent=`${n(r.records)} leituras · mediana de ${r.rounds} rodadas · ${r.reps} consultas por cenário com 1 cliente · ${r.clients.join(', ')} clientes simultâneos, ${dec(r.seconds,0)} s por medição · respostas conferidas antes de medir`;
+    const fmt=v=>v>=1000?`${dec(v/1000,v<10000?1:0)} mil`:dec(v,v<10?1:0);
+    $('results-concurrency').replaceChildren(...QUERY_NAMES.map(([q,name])=>resultCard(q,name,['postgres','redis_optimized','cache_aside'].map(v=>r.concurrency[q][v][top].ops_per_second),fmt,'max')));
+    $('results-description').textContent=`${n(r.records)} leituras · mediana de ${r.rounds} rodadas · respostas conferidas antes de medir`;
   } catch(e) { $('results-description').textContent=e.message; }
 }
 function sectionSpy() {

@@ -2,8 +2,9 @@ const $ = id => document.getElementById(id);
 const n = value => Number(value).toLocaleString('pt-BR');
 const dec = (value, digits = 2) => Number(value).toLocaleString('pt-BR', {minimumFractionDigits: digits, maximumFractionDigits: digits});
 const ms = value => `${dec(value, 3)} ms`;
-const state = {source: 'postgres', sensors: [], controller: null};
-const SOURCE_LABEL = {postgres: 'PostgreSQL', redis: 'Redis', cache: 'PG + cache Redis'};
+const state = {source: 'postgres', sensors: [], load: null, controller: null};
+const SOURCE_LABEL = {postgres: 'PostgreSQL puro', redis: 'Redis otimizado', cache: 'PostgreSQL + Redis'};
+const REDIS_MODE = 'optimized'; // os três cenários: PostgreSQL puro, Redis otimizado e PostgreSQL com Redis
 const cacheNote = r => r.cache ? (r.cache === 'hit' ? ' · acerto no cache' : ' · falta, buscou no PostgreSQL') : '';
 const datetime = ts => new Date(ts * 1000).toISOString().slice(0,16);
 const epoch = id => Math.floor(Date.parse($(id).value + ':00Z') / 1000);
@@ -20,7 +21,7 @@ function sensors() {
   if (list.some(s => String(s.id) === selected)) $('sensor').value = selected;
 }
 function filters() {
-  const p = new URLSearchParams({source: state.source, start: epoch('start'), end: epoch('end')});
+  const p = new URLSearchParams({source: state.source, start: epoch('start'), end: epoch('end'), redis_mode: REDIS_MODE});
   if ($('location').value) p.set('location', $('location').value);
   if ($('sensor').value) p.set('sensor_id', $('sensor').value);
   return p;
@@ -69,101 +70,84 @@ function bars(results) {
   const max=Math.max(...results.map(r=>r.elapsed_ms),0.001);
   return results.map(r=>`<div class="bar-row"><span>${SOURCE_LABEL[r.source]}${r.cache?` <small>(${r.cache==='hit'?'acerto':'falta'})</small>`:''}</span><div class="bar-track"><div class="bar-fill ${r.source}" style="width:${r.elapsed_ms/max*100}%"></div></div><span class="bar-value">${ms(r.elapsed_ms)}</span></div>`).join('');
 }
+const COMPARE_TITLE = {point: 'Q1 · Busca por ID', history: 'Q2 · Histórico (200 leituras)', summary: 'Q3 · Resumo de todas as leituras'};
+function readingCard(row) {
+  const label=document.createElement('div');label.textContent=`Leitura #${n(row.id)} · Sensor ${String(row.sensor_id).padStart(4,'0')}`;
+  const values=document.createElement('div');values.className='reading-values';
+  values.innerHTML=`<div><strong>${dec(row.temperature_centi/100)}°</strong><small>Temperatura</small></div><div><strong>${dec(row.humidity_centi/100,1)}%</strong><small>Umidade relativa</small></div>`;
+  const date=document.createElement('div');date.textContent=new Date(row.ts*1000).toISOString().replace('T',' ').replace('.000Z',' UTC');
+  return [label,values,date];
+}
 async function lookup() {
   $('lookup').disabled=true;error('');
   try {
     const op=$('compare-op').value;
-    if(op==='summary') return await compareSummary();
-    $('compare-title').textContent='Busca por identificador';
-    const id=Number($('reading-id').value);
-    if(!Number.isSafeInteger(id)||id<1) throw new Error('Informe um ID inteiro positivo.');
-    const r=await api('/api/compare?operation=point&reading_id='+id);
+    $('compare-title').textContent=COMPARE_TITLE[op];
+    const p=new URLSearchParams({operation:op,redis_mode:REDIS_MODE});
+    if(op==='point') {
+      const id=Number($('reading-id').value);
+      if(!Number.isSafeInteger(id)||id<1) throw new Error('Informe um ID inteiro positivo.');
+      p.set('reading_id',id);
+    } else if(state.load) {
+      p.set('start',state.load.start);p.set('end',state.load.end);
+      if(op==='history') {p.set('sensor_id',Math.min(501,state.load.sensors));p.set('limit',200);}
+    }
+    const r=await api('/api/compare?'+p);
     $('live-bars').innerHTML=bars(r.results);
     $('equivalence').textContent=r.equivalent?'Resultados equivalentes':'Resultados diferentes';
-    $('reading-detail').replaceChildren();
-    if(r.results.every(result=>!result.data)) { $('reading-detail').textContent='Leitura não encontrada em nenhuma das fontes.'; return; }
-    const details=r.equivalent?[r.results[0]]:r.results;
-    for(const result of details) {
-    const row=result.data;
-    if(!r.equivalent) {
-      const source=document.createElement('p');
-      source.textContent=`${SOURCE_LABEL[result.source]}: ${row?'registro encontrado':'leitura não encontrada'}`;
-      $('reading-detail').append(source);
-    }
-    if(!row) continue;
-    const label=document.createElement('div');label.textContent=`Leitura #${n(row.id)} · Sensor ${String(row.sensor_id).padStart(4,'0')}`;
-    $('reading-detail').append(label);
-    const values=document.createElement('div');values.className='reading-values';
-    values.innerHTML=`<div><strong>${dec(row.temperature_centi/100)}°</strong><small>Temperatura</small></div><div><strong>${dec(row.humidity_centi/100,1)}%</strong><small>Umidade relativa</small></div>`;
-    const date=document.createElement('div');date.textContent=new Date(row.ts*1000).toISOString().replace('T',' ').replace('.000Z',' UTC');
-    $('reading-detail').append(values,date);
+    const d=r.results[0].data;
+    if(op==='point') {
+      if(r.results.every(result=>!result.data)) { $('reading-detail').textContent='Leitura não encontrada em nenhum cenário.'; return; }
+      if(r.equivalent) { $('reading-detail').replaceChildren(...readingCard(d)); return; }
+      $('reading-detail').replaceChildren();
+      for(const result of r.results) {
+        const source=document.createElement('p');
+        source.textContent=`${SOURCE_LABEL[result.source]}: ${result.data?'registro encontrado':'leitura não encontrada'}`;
+        $('reading-detail').append(source,...(result.data?readingCard(result.data):[]));
+      }
+    } else if(op==='history') {
+      const label=document.createElement('div');label.textContent=`Sensor ${String(d[0]?.sensor_id??'').padStart(4,'0')} · primeiras ${n(d.length)} leituras do período`;
+      const values=document.createElement('div');values.className='reading-values';
+      const temps=d.map(x=>x.temperature_centi/100);
+      values.innerHTML=d.length?`<div><strong>${n(d.length)}</strong><small>Leituras</small></div><div><strong>${dec(Math.min(...temps),1)}° a ${dec(Math.max(...temps),1)}°</strong><small>Faixa de temperatura</small></div>`:'';
+      $('reading-detail').replaceChildren(label,values);
+    } else {
+      const label=document.createElement('div');label.textContent=`Todos os locais · ${n(d.sensors||0)} sensores`;
+      const values=document.createElement('div');values.className='reading-values';
+      values.innerHTML=`<div><strong>${n(d.count||0)}</strong><small>Leituras</small></div><div><strong>${d.count?dec(d.temperature_sum/d.count/100):'—'}°</strong><small>Temperatura média</small></div><div><strong>${n(d.alerts||0)}</strong><small>Leituras em alerta</small></div>`;
+      $('reading-detail').replaceChildren(label,values);
     }
   } catch(e) {error(e.message);} finally {$('lookup').disabled=false;}
 }
-async function compareSummary() {
-  $('compare-title').textContent='Resumo de todas as leituras';
-  const r=await api('/api/compare?operation=summary');
-  $('live-bars').innerHTML=bars(r.results);
-  $('equivalence').textContent=r.equivalent?'Resultados equivalentes':'Resultados diferentes';
-  const d=r.results[0].data||{};
-  const label=document.createElement('div');label.textContent=`Todos os locais · ${n(d.sensors||0)} sensores`;
-  const values=document.createElement('div');values.className='reading-values';
-  values.innerHTML=`<div><strong>${n(d.count||0)}</strong><small>Leituras</small></div><div><strong>${d.count?dec(d.temperature_sum/d.count/100):'—'}°</strong><small>Temperatura média</small></div><div><strong>${n(d.alerts||0)}</strong><small>Leituras em alerta</small></div>`;
-  $('reading-detail').replaceChildren(label,values);
-}
-async function experiment() {
-  try {
-    const b=await api('/api/benchmark');
-    $('benchmark-description').textContent=`Experimento original de ${new Date(b.executed_at).toLocaleDateString('pt-BR')} · ${b.repetitions} repetições por banco e operação · ${b.warmup} aquecimentos · ${n(b.records)} registros`;
-    $('benchmark-chart').replaceChildren();
-    for(const q of b.queries) {
-      const row=document.createElement('div');row.className='experiment-row';
-      const text=document.createElement('div');const title=document.createElement('h3');title.textContent=`${q.query} · ${q.name}`;
-      const caption=document.createElement('p');caption.textContent=q.postgres_over_redis>1?`Redis ${dec(q.postgres_over_redis,2)}× mais rápido nesta medição`:`PostgreSQL ${dec(1/q.postgres_over_redis,2)}× mais rápido nesta medição`;
-      text.append(title,caption);const bar=document.createElement('div');bar.innerHTML=bars(q.metrics.postgres.median_ms,q.metrics.redis.median_ms);row.append(text,bar);$('benchmark-chart').append(row);
-    }
-  } catch(e) { $('benchmark-description').textContent=e.message; }
-}
-function scaleTable(target, caption, headers, rows) {
-  const table=document.createElement('table');table.className='scale-table';
-  const label=document.createElement('caption');label.textContent=caption;table.append(label);
+function resultsTable(headers, rows, best) {
+  const table=document.createElement('table');table.className='scale-table results-table';
   const head=table.createTHead().insertRow();
   for(const title of headers) {const cell=document.createElement('th');cell.scope='col';cell.textContent=title;head.append(cell);}
   const body=table.createTBody();
-  for(const values of rows) {const row=body.insertRow();for(const value of values)row.insertCell().textContent=value;}
-  $(target).replaceChildren(table);
+  rows.forEach((values,i)=>{const row=body.insertRow();values.forEach((value,j)=>{const cell=row.insertCell();cell.textContent=value;if(j===best[i])cell.className='best';});});
+  return table;
 }
-async function scalability() {
+async function results() {
   try {
-    const report=await api('/api/scalability');
-    const select=$('scale-volume');
-    const draw=()=>renderScaleVisuals(report.scenarios.find(s=>s.records===Number(select.value)));
-    select.addEventListener('change',draw);draw();
-    const loading=[],queries=[],concurrent=[];$('scale-plans').replaceChildren();
-    for(const scenario of report.scenarios) {
-      const volume=n(scenario.records);
-      for(const source of ['postgres','redis']) {
-        const seconds=scenario.load[source+'_load_seconds'];
-        loading.push([volume,source==='postgres'?'PostgreSQL':'Redis',dec(seconds,2)+' s',n(Math.round(scenario.records/seconds))]);
-      }
-      for(const q of scenario.queries)queries.push([volume,q.query,ms(q.metrics.postgres.median_ms),ms(q.metrics.redis.median_ms),ms(q.metrics.postgres.p95_ms),ms(q.metrics.redis.p95_ms)]);
-      for(const metric of scenario.concurrent)concurrent.push([volume,metric.source==='postgres'?'PostgreSQL':'Redis',n(metric.concurrency),dec(metric.successful_requests_per_second,1),ms(metric.median_ms),ms(metric.p95_ms),n(metric.errors)]);
-      const detail=document.createElement('details');detail.className='scale-plan';
-      const summary=document.createElement('summary');summary.textContent=volume+' leituras · abrir planos e comandos';detail.append(summary);
-      for(const [code,plan] of Object.entries(scenario.postgres_plans)) {
-        const title=document.createElement('h4');title.textContent=`${code} · PostgreSQL · execução no servidor ${ms(plan.execution_ms)}`;
-        const tree=document.createElement('pre');tree.textContent=plan.tree;
-        const redis=document.createElement('p');redis.textContent='Redis: '+scenario.redis_paths[code];
-        detail.append(title,tree,redis);
-      }
-      const link=document.createElement('a');link.href=`/api/scalability/${scenario.records}/plans`;link.target='_blank';link.rel='noopener';link.textContent='Abrir os planos em texto ↗';detail.append(link);$('scale-plans').append(detail);
-    }
-    scaleTable('scale-loading','Inserção e preparação dos dados',['Leituras','Banco','Tempo','Leituras/s'],loading);
-    scaleTable('scale-queries','Medianas e percentil 95 das consultas',['Leituras','Consulta','PG mediana','Redis mediana','PG p95','Redis p95'],queries);
-    scaleTable('scale-concurrent','Leitura por ID com clientes simultâneos',['Leituras','Banco','Clientes','Sucessos/s','Mediana','p95','Erros'],concurrent);
-    $('scale-description').textContent=`Ensaio comparativo de ${new Date(report.generated_at).toLocaleDateString('pt-BR')} · ${report.protocol.repetitions} repetições por consulta e fonte · ${report.protocol.requests_per_source_per_level} requisições por fonte e nível de carga · massas verificadas integralmente`;
-    $('scale-results').hidden=false;
-  }catch(e){$('scale-description').textContent=e.message;}
+    const r=await api('/api/tres-cenarios');
+    const queries=[['Q1','Busca por ID'],['Q2','Histórico (200)'],['Q3','Resumo de tudo']];
+    const lat=queries.map(([q,name])=>{const L=r.latency[q];return [L.postgres.p50_ms,L.redis_optimized.p50_ms,L.cache_hit.p50_ms,L.cache_miss.p50_ms];});
+    $('results-latency').replaceChildren(resultsTable(['Consulta','PostgreSQL puro','Redis otimizado','PG + Redis (acerto)','PG + Redis (falta)'],
+      queries.map(([q,name],i)=>[`${q} · ${name}`,...lat[i].map(ms)]),
+      lat.map(v=>1+v.slice(0,3).indexOf(Math.min(...v.slice(0,3))))));
+    const top=Math.max(...r.clients);
+    const conc=queries.map(([q])=>['postgres','redis_optimized','cache_aside'].map(v=>r.concurrency[q][v][top].ops_per_second));
+    $('results-concurrency').replaceChildren(resultsTable(['Consulta','PostgreSQL puro','Redis otimizado','PG + Redis'],
+      queries.map(([q,name],i)=>[`${q} · ${name}`,...conc[i].map(v=>dec(v,v<10?1:0))]),
+      conc.map(v=>1+v.indexOf(Math.max(...v)))));
+    $('results-description').textContent=`${n(r.records)} leituras · mediana de ${r.rounds} rodadas · ${r.reps} consultas por cenário com 1 cliente · ${r.clients.join(', ')} clientes simultâneos, ${dec(r.seconds,0)} s por medição · respostas conferidas antes de medir`;
+  } catch(e) { $('results-description').textContent=e.message; }
+}
+function sectionSpy() {
+  const links=[...document.querySelectorAll('aside .nav')];
+  const setActive=hash=>links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===hash));
+  const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)setActive('#'+e.target.id);},{rootMargin:'-15% 0px -70% 0px'});
+  for(const a of links){const target=document.querySelector(a.getAttribute('href'));if(target)observer.observe(target);}
 }
 async function init() {
   try {
@@ -173,39 +157,14 @@ async function init() {
     sensors();
     if(!meta.load) throw new Error('A massa ainda não foi carregada.');
     $('start').value=datetime(meta.load.start);$('end').value=datetime(meta.load.end);
-    $('reading-id').value=Math.min(500001,meta.load.records);
+    $('reading-id').value=Math.min(500001,meta.load.records);state.load=meta.load;
     $('dataset-info').textContent=`Massa sintética determinística · ${n(meta.load.records)} leituras · ${n(meta.load.sensors)} sensores · seed ${meta.load.seed} · Intervalo de 5 minutos · Horários em UTC`;
-    await Promise.all([refresh(),lookup(),experiment(),scalability()]);
+    await Promise.all([refresh(),lookup(),results()]);
   }catch(e){$('connection').textContent='Conexão não concluída';error(e.message);}
 }
 document.querySelectorAll('[data-source]').forEach(button=>button.addEventListener('click',()=>{state.source=button.dataset.source;document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));refresh();}));
 $('location').addEventListener('change',()=>{sensors();refresh();});
 $('sensor').addEventListener('change',refresh);
-$('apply').addEventListener('click',refresh);$('refresh').addEventListener('click',refresh);$('lookup').addEventListener('click',lookup);$('compare-op').addEventListener('change',()=>{$('reading-id').disabled=$('compare-op').value==='summary';lookup();});
+$('apply').addEventListener('click',refresh);$('refresh').addEventListener('click',refresh);$('lookup').addEventListener('click',lookup);$('compare-op').addEventListener('change',()=>{$('reading-id').disabled=$('compare-op').value!=='point';lookup();});
+sectionSpy();
 init();
-
-// Uma escrita no laboratório atualiza os indicadores sob os filtros da visão geral.
-addEventListener('iot:readings-changed', () => { if (state.sensors.length) refresh(); });
-
-function renderScaleVisuals(scenario) {
-  $('scale-visual-charts').replaceChildren();
-  const descriptions={Q1:'Uma leitura pelo ID',Q2:'Até 200 leituras de um sensor',Q3:'Resumo de todo o volume'};
-  for(const q of scenario.queries) {
-    const card=document.createElement('article');card.className='performance-card';
-    const heading=document.createElement('h4');heading.textContent=q.query+' · '+descriptions[q.query];
-    const context=document.createElement('p');context.textContent=n(scenario.records)+' leituras armazenadas';
-    card.append(heading,context);
-    const max=Math.max(q.metrics.postgres.median_ms,q.metrics.redis.median_ms,0.001);
-    for(const source of ['postgres','redis']) {
-      const value=q.metrics[source].median_ms;
-      const label=document.createElement('div');label.className='performance-bar-label';
-      const name=document.createElement('span');name.textContent=source==='postgres'?'PostgreSQL':'Redis';
-      const timing=document.createElement('strong');timing.textContent=ms(value);label.append(name,timing);
-      const track=document.createElement('div');track.className='performance-track';track.setAttribute('aria-hidden','true');
-      const fill=document.createElement('div');fill.className='performance-fill '+source;fill.style.width=(value/max*100)+'%';track.append(fill);
-      card.append(label,track);
-    }
-    const note=document.createElement('small');note.textContent='Mediana em ms · escala de 0 a '+ms(max);card.append(note);
-    $('scale-visual-charts').append(card);
-  }
-}

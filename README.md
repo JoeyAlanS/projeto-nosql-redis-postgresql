@@ -28,26 +28,25 @@ A central possui 1.000 estados, não um milhão. O milhão permanece no históri
 
 O [diagnóstico de desempenho](docs/DIAGNOSTICO_DESEMPENHO.md) identifica o custo de Lua, dos filtros e do cliente Python. A aplicação usa `hiredis`, seleciona somente os IDs necessários e mostra as fases do tempo no console. Reproduza com `make diagnostico`. Esses ensaios usam a base principal de 1M; os ensaios anteriores de 1M/5M continuam identificados pela revisão medida.
 
-O histórico agora pode usar um sorted set com registros completos; o resumo usa agregados diários mantidos pelo CRUD. Ative com `make otimizar-redis` após `make up`. **Revisão de 01/12/2026:** layout v2 dos agregados, pools de conexão nos dois bancos e benchmark abrangente (`make benchmark-completo`); após atualizar, rode `make up` e `make otimizar-redis` novamente. Análise completa em [docs/ANALISE_REDIS_VS_SQL.md](docs/ANALISE_REDIS_VS_SQL.md). A dashboard permite escolher original ou otimizado e mostra os novos ensaios em **http://localhost:8000/#optimization**.
+O histórico agora pode usar um sorted set com registros completos; o resumo usa agregados diários mantidos pelo CRUD. Ative com `make otimizar-redis` após `make up`. **Revisão de 01/12/2026:** layout v2 dos agregados, pools de conexão nos dois bancos e benchmark abrangente (`make benchmark-completo`); após atualizar, rode `make up` e `make otimizar-redis` novamente. Análise completa em [docs/ANALISE_REDIS_VS_SQL.md](docs/ANALISE_REDIS_VS_SQL.md). A dashboard usa o layout otimizado (cenário **Redis otimizado**).
 
 Consulte o [guia de otimização, comandos e limites](docs/OTIMIZACAO_REDIS.md) e os [novos resultados medidos](docs/RESULTADOS_OTIMIZACAO.md). Os documentos e PDFs revisados em 18/11 descrevem a versão anterior; esta atualização é seu complemento técnico, com medições separadas. O experimento também inclui PostgreSQL pré-agregado e uma prova RedisTimeSeries de 10 mil registros.
 
 ## Cache-aside — 02/12/2026
 
-Além do PostgreSQL e do Redis como banco, o histórico tem uma terceira fonte: **PostgreSQL com cache-aside no Redis** (`source=cache` na API, botão **PG + cache** no painel). A leitura procura no Redis e, se não achar, consulta o PostgreSQL e guarda uma cópia com prazo; a escrita grava no PostgreSQL e invalida as cópias. Após `make up`, rode `make test-cache` e `make benchmark-cache`. Resultados e limites na [seção 10 da análise](docs/ANALISE_REDIS_VS_SQL.md#10-cache-aside-o-terceiro-tipo-02122026).
+Além do PostgreSQL e do Redis como banco, o histórico tem uma terceira fonte: **PostgreSQL com cache-aside no Redis** (`source=cache` na API, botão **PostgreSQL + Redis** no painel). A leitura procura no Redis e, se não achar, consulta o PostgreSQL e guarda uma cópia com prazo; a escrita grava no PostgreSQL e invalida as cópias. Após `make up`, rode `make test-cache` e `make benchmark-cache`. Resultados e limites na [seção 10 da análise](docs/ANALISE_REDIS_VS_SQL.md#10-cache-aside-o-terceiro-tipo-02122026).
 
 No painel, a seção **Uma leitura, três caminhos** compara as três fontes na busca por ID e no **Resumo de tudo**; repita a consulta para ver a falta virar acerto. `make prints` (com a API no ar e `playwright` instalado) salva esses prints em `results/prints/`, e `make graficos-arquitetura` gera os diagramas e a tabela comparativa usados nos slides.
 
-## Laboratório histórico na dashboard
+## Três cenários de comparação (02/12/2026)
 
-Com os dados já carregados, execute `make up` e abra **http://localhost:8000/#operations**.
+A dashboard e os testes passaram a comparar só três cenários: **PostgreSQL puro**, **Redis otimizado** e **PostgreSQL com Redis** (cache-aside). As consultas são as do projeto: **Q1** busca uma leitura por ID, **Q2** traz 200 leituras de um sensor e **Q3** resume todas as leituras do período.
 
-- **Compare lado a lado:** uma linha PostgreSQL e um hash Redis, valores nas mesmas unidades e campos divergentes destacados.
-- **Envie alterações:** clique em **Editar no PostgreSQL/Redis**, mude os valores e execute. A dashboard consulta ambos novamente e mostra **antes → depois**.
-- **Demonstre em quatro passos:** crie o exemplo nos dois bancos, mude só no Redis, iguale os valores e exclua o exemplo.
-- **Veja desempenho:** em **http://localhost:8000/#scalability**, alterne entre 1 e 5 milhões para visualizar as medianas reais por consulta.
+- `make benchmark-tres-cenarios` mede Q1, Q2 e Q3 nos três cenários (1 cliente e 1, 4, 16 e 32 clientes) e salva `results/tres_cenarios/`; rode três vezes com `LABEL=tres_cenarios_r2` e `LABEL=tres_cenarios_r3` para as medianas das rodadas.
+- `make graficos-tres-cenarios` gera os gráficos e o `resumo.json` lido pela dashboard (`/api/tres-cenarios`).
+- Na dashboard (**http://localhost:8000**): telemetria nos três cenários, comparação ao vivo de Q1, Q2 e Q3 e a tabela com os resultados medidos.
 
-Consulte o [guia da dashboard e das escritas](docs/CONSOLE_DASHBOARD.md), o [índice de documentos e entregáveis](docs/INDICE.md) e o [roteiro do VS Code](docs/ROTEIRO_VSCODE.md). As escritas são reais, por banco; “Ambos” não é uma transação distribuída.
+A API mantém as rotas de CRUD e da central para uso pela documentação (`/docs`); a dashboard mostra apenas o que se refere aos três cenários.
 
 ## Executar
 
@@ -88,7 +87,7 @@ Os serviços ficam acessíveis apenas no localhost: dashboard 8000, PostgreSQL 5
 | `results/` | Medições e evidências reproduzíveis; o novo fluxo visual está em `results/dashboard/` |
 | `output/` | Documentos, apresentação, gráficos e manifesto da entrega |
 
-`make check` executa 31 testes (11 de integração, 12 de JavaScript, 3 dos exemplos Redis e 5 das ferramentas de carga) e a auditoria dos resultados. Requer os serviços ativos, Node 20+ para os testes do frontend e as bases equivalentes, sem uma divergência de demonstração em andamento. Node não é necessário para usar a dashboard.
+`make check` executa 19 testes (11 de integração, 3 dos exemplos Redis e 5 das ferramentas de carga) e a auditoria dos resultados. Requer os serviços ativos e as bases equivalentes. `make browser` verifica a dashboard dos três cenários num navegador (Node 20+ e Playwright); Node não é necessário para usar a dashboard.
 
 `make test-otimizacao` acrescenta 10 testes históricos nos bancos reais. `make test-central` acrescenta 11 testes do novo modelo, após `make preparar-central`, totalizando 52 testes nas três baterias.
 
@@ -117,12 +116,12 @@ A conferência item a item está em `docs/ENTREGAS.md`. `make package` atualiza 
 
 1. Selecione local e sensor ou mantenha todos para o resumo geral.
 2. Ajuste o intervalo UTC e clique em **Aplicar filtros**.
-3. Alterne entre PostgreSQL e Redis para executar novamente as consultas.
+3. Alterne entre PostgreSQL puro, Redis otimizado e PostgreSQL + Redis para executar novamente as consultas.
 4. Veja contagem, média, sensores e alertas e o histórico do sensor indicado no título.
-5. Na consulta ao vivo, busque a leitura **500001** para comparar acesso por chave.
-6. Confira as medianas do experimento na parte inferior. Uma amostra ao vivo pode oscilar.
+5. Em **Comparar consultas**, escolha Q1, Q2 ou Q3; no cenário com cache, a primeira execução é uma falta e a seguinte um acerto.
+6. Confira em **Resultados dos testes** as medianas medidas. Uma amostra ao vivo pode oscilar.
 
-Filtros de local/sensor atualizam as consultas imediatamente. O gráfico temporal mostra as primeiras 200 leituras do período. O quadro de benchmark usa o arquivo do experimento real, enquanto indicadores, série temporal e consulta pontual fazem novas consultas às bases.
+Filtros de local/sensor atualizam as consultas imediatamente. O gráfico temporal mostra as primeiras 200 leituras do período. A tabela de resultados lê o arquivo dos testes, enquanto indicadores, série temporal e comparação ao vivo fazem novas consultas às bases.
 
 ## CRUD
 

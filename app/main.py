@@ -119,7 +119,17 @@ def optimization():
     from app.redis_optimized import STATE
     state = redis_pooled().get(STATE) or 'not_built'
     paths = [ROOT/'results/otimizacao/benchmark.json', ROOT/'results/escala/5000000/otimizacao/benchmark.json']
-    return {'state':state,'scenarios':[json.loads(p.read_text()) for p in paths if p.exists()]}
+    cache_path = ROOT/'results/benchmark_completo/cache_aside_5M.json'
+    return {'state':state,'scenarios':[json.loads(p.read_text()) for p in paths if p.exists()],
+            'cache_comparison': json.loads(cache_path.read_text()) if cache_path.exists() else None}
+
+
+@app.get('/api/optimization/cache-chart')
+def optimization_cache_chart():
+    path = ROOT/'results/benchmark_completo/graficos/tres_tipos.png'
+    if not path.exists():
+        raise HTTPException(404, 'Gráfico de cache ainda não gerado')
+    return FileResponse(path, media_type='image/png')
 
 
 @app.get('/api/optimization/chart')
@@ -135,6 +145,15 @@ def benchmark():
     path = ROOT / "results/benchmark.json"
     if not path.exists():
         raise HTTPException(404, "Execute make benchmark para gerar o experimento")
+    return json.loads(path.read_text())
+
+
+@app.get("/api/tres-cenarios")
+def tres_cenarios():
+    """Q1, Q2 e Q3 em PostgreSQL puro, Redis otimizado e PostgreSQL com Redis (medianas das rodadas)."""
+    path = ROOT / "results/tres_cenarios/graficos/resumo.json"
+    if not path.exists():
+        raise HTTPException(404, "Execute make benchmark-tres-cenarios para gerar os resultados")
     return json.loads(path.read_text())
 
 

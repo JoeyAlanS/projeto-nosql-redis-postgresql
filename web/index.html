@@ -1,108 +1,26 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Central IoT · Estado atual e alertas</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e2230">
+  <title>Observatório IoT · PostgreSQL, Redis e cache</title>
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/scalability.css">
-  <link rel="stylesheet" href="/static/operations.css">
-  <link rel="stylesheet" href="/static/reading-comparison.css">
-  <link rel="stylesheet" href="/static/live.css">
-  <script src="/static/live.js" defer></script>
   <script src="/static/app.js" defer></script>
-  <script src="/static/optimization.js" defer></script>
-  <script src="/static/operations.js" type="module"></script>
 </head>
 <body>
 <aside>
   <a class="brand" href="/" aria-label="Observatório IoT, início"><span class="brand-icon">◉</span><span>observatório<span class="brand-sub">IoT / CAMPUS</span></span></a>
   <div class="aside-label">ESPAÇO DE ANÁLISE</div>
-  <a class="nav active" href="#live"><span>◉</span> Central de alertas</a>
-  <a class="nav" href="#operations"><span>⌘</span> Alterar e comparar</a>
-  <a class="nav" href="#overview"><span>◫</span> Visão geral</a>
-  <a class="nav" href="#comparison"><span>↔</span> Comparar bancos</a>
-  <a class="nav" href="#optimization"><span>⚡</span> Redis otimizado</a>
-  <a class="nav" href="#experiment"><span>▥</span> Experimento</a>
-  <a class="nav" href="#scalability"><span>↗</span> 1 milhão × 5 milhões</a>
+  <a class="nav active" href="#overview"><span>◫</span> Visão geral</a>
+  <a class="nav" href="#comparison"><span>↔</span> Comparar consultas</a>
+  <a class="nav" href="#results"><span>▥</span> Resultados dos testes</a>
   <div class="aside-bottom"><span class="green-dot"></span> Projeto 3 · Banco de Dados<span>Redis e PostgreSQL</span><a href="/docs" target="_blank" rel="noopener">Documentação da API ↗</a></div>
 </aside>
 <main>
-  <nav class="mobile-sections" aria-label="Seções da dashboard"><a href="#live">Central atual</a><a href="#overview">Histórico</a><a href="#operations">Alterar e comparar</a><a href="#scalability">Testes de carga</a></nav>
   <header><div class="breadcrumb">Campus / Monitoramento</div><div id="connection" role="status">Conectando aos bancos…</div></header>
-  <section id="live" aria-labelledby="live-title">
-    <div class="live-banner"><p class="eyebrow">CENTRAL OPERACIONAL · REDIS E POSTGRESQL</p><h1 id="live-title">O campus agora: estado e alertas</h1><p>Uma posição atual por sensor. Indicadores globais e por local são mantidos em cada alteração; a consulta encontra o resultado pronto. O histórico de 1 milhão de leituras permanece disponível para análise abaixo.</p></div>
-    <div class="live-flow"><article class="panel"><h3>1 · Atualizar um sensor</h3><p>O estado atual substitui a posição anterior. Temperatura, umidade e instante ficam em um hash Redis ou linha SQL.</p></article><article class="panel"><h3>2 · Manter os indicadores</h3><p>A escrita ajusta somente o resumo global e o local do sensor. Índices ordenados mantêm extremos e alertas.</p></article><article class="panel"><h3>3 · Consultar diretamente</h3><p>Hash do resumo, hash do sensor ou até 20 alertas do sorted set. Sem percorrer o histórico ou todos os sensores em Lua.</p></article></div>
-    <article class="panel"><h2>Consultar e alterar o estado operacional</h2><p>Inicializado com a última leitura histórica de cada sensor. Este modelo evolui pelas operações abaixo; mudanças no laboratório histórico não sincronizam automaticamente esta central.</p>
-      <div class="live-presets"><button class="secondary" type="button" data-live-preset="summary">Indicadores prontos</button><button class="secondary" type="button" data-live-preset="state">Estado de um sensor</button><button class="secondary" type="button" data-live-preset="alerts">Top 20 alertas</button><button class="secondary" type="button" data-live-preset="write">Preparar alteração</button></div>
-      <form id="live-form"><fieldset id="live-controls" class="live-fields">
-        <label>Destino<select id="live-source"><option value="both">Ambos · comparar</option value="redis">Redis</option><option value="postgres">PostgreSQL</option></select></label>
-        <label>Operação atual<select id="live-action"><option value="summary">Indicadores atuais</option><option value="state">Estado do sensor</option><option value="alerts">Top 20 alertas</option><option value="write">Gravar estado atual</option><option value="delete">Remover estado atual</option></select></label>
-        <label data-live-actions="summary alerts">Local atual<select id="live-location"><option value="">Todos os locais</option><option>Laboratório</option><option>Biblioteca</option><option>Auditório</option><option>Bloco A</option><option>Bloco B</option><option>Bloco C</option><option>Refeitório</option><option>Estufa</option><option>Almoxarifado</option><option>Oficina</option></select></label>
-        <label data-live-actions="state write delete" hidden>Sensor atual<input id="live-sensor" type="number" min="1" max="2147483647" step="1" value="501" required></label>
-        <label data-live-actions="write" hidden>Temperatura atual (°C)<input id="live-temperature" type="number" min="-50" max="100" step="0.01" value="36" required></label>
-        <label data-live-actions="write" hidden>Umidade atual (%)<input id="live-humidity" type="number" min="0" max="100" step="0.01" value="51" required></label>
-        <button class="primary" id="live-run" type="submit">Consultar os bancos</button>
-      </fieldset></form><p id="live-help" class="small"></p><p id="live-status" role="status">Escolha a operação e consulte os bancos.</p>
-    </article>
-    <div id="live-results" class="live-results" aria-live="polite"></div>
-    <article class="panel"><h2>Comparação do novo modelo</h2><div id="live-benchmark" class="table-scroll">Carregando medições…</div></article>
-  </section>
-  <section id="operations" aria-labelledby="operations-title">
-    <div class="section-heading"><div><p class="eyebrow">LABORATÓRIO AO VIVO</p><h2 id="operations-title">Laboratório do histórico</h2><p class="muted">Envie uma alteração pela dashboard e veja o que mudou em cada banco.</p></div><span class="badge">Base principal · execução ao vivo</span></div>
-    <article class="reading-lab" aria-labelledby="visual-id">
-      <div class="reading-lab-header"><div><p class="eyebrow">VALORES CONSULTADOS AGORA</p><h3 id="visual-id">Leitura #500001</h3></div><form id="visual-lookup"><label for="visual-reading-id">ID para comparar</label><input id="visual-reading-id" type="number" min="1" max="9000000000000000" step="1" value="500001" required><button id="visual-refresh" class="secondary" type="submit">Consultar os dois</button></form></div>
-      <p id="visual-operation" class="visual-operation" hidden role="status"></p>
-      <p id="visual-status" class="visual-status" role="status">Carregando a leitura nos dois bancos…</p>
-      <div id="reading-visual" aria-busy="true"></div>
-      <p id="visual-observed" class="visual-observed"></p>
-    </article>
-    <article class="guided-demo" aria-labelledby="guided-title"><div><p class="eyebrow">DEMONSTRAÇÃO EM 4 PASSOS</p><h3 id="guided-title">Faça a diferença aparecer</h3><p>Cada botão executa uma mudança real no exemplo <strong>#9000000010</strong>. A comparação acima é atualizada automaticamente.</p></div><div class="guided-actions"><button type="button" data-demo-step="create"><span>1</span><strong>Criar nos dois</strong><small>28,50 °C em ambos</small></button><button type="button" data-demo-step="diverge"><span>2</span><strong>Mudar só Redis</strong><small>Redis passa para 33,50 °C</small></button><button type="button" data-demo-step="align"><span>3</span><strong>Igualar valores</strong><small>Gravar 28,50 °C nos dois</small></button><button type="button" data-demo-step="remove"><span>4</span><strong>Excluir exemplo</strong><small>Remover somente esse ID</small></button></div><p id="guided-status" role="status">Comece pelo passo 1. A massa original fica fora desse exemplo.</p></article>
-    <div class="editor-intro"><div><h3>Envie sua própria operação</h3><p>Escolha o destino e preencha os valores. Para alterar uma leitura existente, use “Editar” no cartão do banco acima.</p></div><a class="secondary" href="#scalability">Ver desempenho de 1M × 5M ↗</a></div>
-    <div class="operation-presets" aria-label="Exemplos de operações">
-      <button type="button" data-preset="point"><strong>01 · Comparar uma leitura</strong><span>Busque o ID 500001 nos dois bancos.</span></button>
-      <button type="button" data-preset="demo"><strong>02 · Experimentar o CRUD</strong><span>Preencha uma nova leitura para criar, alterar e excluir.</span></button>
-      <button type="button" data-preset="summary"><strong>03 · Resumir 10 mil leituras</strong><span>Compare o mesmo intervalo nas duas fontes.</span></button>
-    </div>
-    <div id="aggregate-visual" class="aggregate-visual" hidden></div>
-    <div class="operation-workspace">
-      <article class="panel operation-editor" id="operation-editor">
-        <h3>Editar e enviar ao banco</h3>
-        <form id="operation-form" novalidate>
-          <fieldset id="operation-fields">
-            <div class="operation-inputs">
-              <label>Banco de destino<select id="op-source"><option value="both">Ambos · comparar retornos</option><option value="postgres">PostgreSQL</option><option value="redis">Redis</option></select></label>
-              <label>Operação<select id="op-action"><option value="point">Consultar por ID</option><option value="create">Criar leitura · INSERT / HSET</option><option value="update">Atualizar leitura · UPDATE / HSET</option><option value="delete">Excluir leitura · DELETE / DEL</option><option value="history">Histórico do sensor</option><option value="summary">Resumo do período</option></select></label>
-              <label data-ops="point create update delete">ID da leitura<input id="op-id" type="number" min="1" max="9000000000000000" step="1" value="500001" required></label>
-              <label data-ops="create update history summary">ID do sensor<input id="op-sensor" type="number" min="1" max="2147483647" step="1" value="1"><small id="op-sensor-help">Use um sensor existente, de 1 a 1000.</small></label>
-              <label data-ops="create update">Instante da leitura (UTC)<input id="op-ts" type="datetime-local" step="1" required></label>
-              <label data-ops="create update">Temperatura (°C)<input id="op-temperature" type="number" min="-50" max="100" step="0.01" value="28.50" required><small>28,50 °C é armazenado como 2850.</small></label>
-              <label data-ops="create update">Umidade (%)<input id="op-humidity" type="number" min="0" max="100" step="0.01" value="55.00" required></label>
-              <label data-ops="history summary">Início do período (UTC)<input id="op-start" type="datetime-local" step="1" required></label>
-              <label data-ops="history summary">Fim do período (UTC)<input id="op-end" type="datetime-local" step="1" required></label>
-              <label data-ops="history summary">Estratégia Redis<select id="op-redis-mode"><option value="auto">Automático · otimizado quando pronto</option><option value="optimized">Otimizado · índice completo e resumos</option><option value="baseline">Original · hashes e Lua</option></select></label>
-              <label data-ops="history">Máximo de leituras<input id="op-limit" type="number" min="1" max="1000" step="1" value="20" required></label>
-            </div>
-            <p id="operation-help" class="operation-help"></p>
-            <button id="operation-run" class="primary" type="submit">Executar operação →</button>
-          </fieldset>
-        </form>
-        <p id="operation-status" role="status" aria-live="polite">Escolha um exemplo ou configure os campos.</p>
-        <details class="operation-preview"><summary>Requisição e caminho no banco</summary><p>Prévia explicativa do código. A execução usa a API do projeto.</p><pre id="operation-preview"></pre></details>
-      </article>
-      <article class="operation-console" aria-labelledby="console-title">
-        <div class="console-head"><div><span class="console-dot"></span><h3 id="console-title">Console de operações</h3></div><span id="console-count">0 execuções</span></div>
-        <div class="console-tools"><span>Retornos HTTP + JSON</span><button id="console-export" type="button" disabled>Baixar JSON</button><button id="console-clear" type="button" disabled>Limpar console</button></div>
-        <p class="console-note">Tempos de ponta a ponta: navegador, API, conexão e banco. Cada banco recebe sua própria requisição.</p>
-        <div id="operation-log" tabindex="0" aria-label="Histórico do console"><div class="console-empty"><span>›_</span><h4>Pronto para executar</h4><p>O resultado aparecerá aqui, com o banco, o tempo, o código HTTP e os dados retornados.</p><p>Comece por <strong>Comparar uma leitura</strong> e clique em <strong>Executar operação</strong>.</p></div></div>
-        <p class="console-footnote">Últimas 30 execuções nesta aba. Baixe o JSON para guardar o histórico antes de recarregar.</p>
-      </article>
-    </div>
-    <details class="operation-walkthrough"><summary>Roteiro: como demonstrar uma diferença e um erro</summary><ol><li>Clique em <strong>Experimentar o CRUD</strong> e execute <strong>Criar</strong> em <strong>Ambos</strong>. O exemplo usa o ID 9000000010, fora da massa original.</li><li>Execute <strong>Criar</strong> novamente: o console mostra <strong>HTTP 409</strong>, pois a leitura já existe.</li><li>Escolha <strong>Redis</strong>, operação <strong>Atualizar</strong>, temperatura <strong>33,50 °C</strong> e execute.</li><li>Escolha <strong>Ambos</strong> e <strong>Consultar por ID</strong>, mantendo o ID do exemplo. O console destaca a diferença no campo <code>temperature_centi</code>.</li><li>Escolha <strong>Excluir</strong> em <strong>Ambos</strong> para remover o exemplo. Consulte novamente: <strong>HTTP 404</strong> significa que a leitura não existe.</li></ol><p>As escritas alteram o banco selecionado. Em “Ambos”, PostgreSQL e Redis são executados em sequência, sem transação conjunta ou reversão automática. Os ensaios salvos de 1 e 5 milhões continuam na seção Testes de carga.</p></details>
-  </section>
   <section id="overview">
-    <div class="heading"><div><p class="eyebrow">OBSERVATÓRIO DE SENSORES</p><h2>Telemetria do campus</h2><p class="muted">Explore as leituras ambientais e compare o tempo de consulta dos dois bancos.</p></div><button id="refresh" class="secondary">↻ Atualizar</button></div>
+    <div class="heading"><div><p class="eyebrow">OBSERVATÓRIO DE SENSORES</p><h2>Telemetria do campus</h2><p class="muted">Os mesmos indicadores em três cenários: PostgreSQL puro, Redis otimizado e PostgreSQL com Redis (cache-aside).</p></div><button id="refresh" class="secondary">↻ Atualizar</button></div>
     <div class="toolbar">
-      <div><span class="label">Fonte de dados</span><div class="source-switch" role="group" aria-label="Fonte de dados"><button data-source="postgres" aria-pressed="true">PostgreSQL</button><button data-source="redis" aria-pressed="false">Redis</button><button data-source="cache" aria-pressed="false" title="PostgreSQL com cache-aside no Redis">PG + cache</button></div></div>
+      <div><span class="label">Cenário</span><div class="source-switch" role="group" aria-label="Cenário"><button data-source="postgres" aria-pressed="true">PostgreSQL puro</button><button data-source="redis" aria-pressed="false">Redis otimizado</button><button data-source="cache" aria-pressed="false" title="PostgreSQL com cache-aside no Redis">PostgreSQL + Redis</button></div></div>
       <label>Local<select id="location"><option value="">Todos os locais</option></select></label>
       <label>Sensor<select id="sensor"><option value="">Todos os sensores</option></select></label>
       <label>De (UTC)<input id="start" type="datetime-local" step="60"></label>
@@ -120,31 +38,16 @@
     <article class="panel chart-panel"><div class="panel-head"><div><p class="eyebrow">EVOLUÇÃO DA TEMPERATURA</p><h2 id="history-title">Histórico do sensor</h2></div><span id="history-time" class="timing">—</span></div><div id="chart" aria-live="polite"></div><div class="chart-note"><span><i class="line-key"></i> Temperatura (°C)</span><span id="history-note">Leituras em ordem cronológica</span></div></article>
   </section>
   <section id="comparison" class="comparison-section">
-    <div class="section-heading"><div><p class="eyebrow">CONSULTA AO VIVO</p><h2>Uma leitura, três caminhos</h2><p class="muted">Faça a mesma consulta no PostgreSQL, no Redis e no PostgreSQL com cache Redis. Na primeira vez o cache vai ao PostgreSQL; repita para ver o acerto.</p></div><div class="lookup"><label for="compare-op">Consulta</label><select id="compare-op"><option value="point">Busca por ID</option><option value="summary">Resumo de tudo</option></select><label for="reading-id">ID da leitura</label><input id="reading-id" type="number" min="1" value="500001"><button id="lookup" class="primary">Comparar agora ↗</button></div></div>
-    <div class="comparison-grid"><article class="panel"><div class="panel-head"><h3 id="compare-title">Busca por identificador</h3><span id="equivalence" class="badge">Aguardando consulta</span></div><div id="live-bars"></div><p class="small muted">Tempo de acesso ao banco com rede e leitura da resposta. Uma execução por fonte; variações são esperadas.</p></article><article class="panel"><p class="eyebrow">RESULTADO DA CONSULTA</p><div id="reading-detail" class="reading-detail">Selecione uma leitura para consultar os bancos.</div></article></div>
+    <div class="section-heading"><div><p class="eyebrow">CONSULTA AO VIVO</p><h2>Uma consulta, três cenários</h2><p class="muted">A mesma consulta no PostgreSQL puro, no Redis otimizado e no PostgreSQL com Redis. Na primeira vez o cache vai ao PostgreSQL (falta); repita para ver o acerto.</p></div><div class="lookup"><label for="compare-op">Consulta</label><select id="compare-op"><option value="point">Q1 · Busca por ID</option><option value="history">Q2 · Histórico (200 leituras)</option><option value="summary">Q3 · Resumo de tudo</option></select><label for="reading-id">ID</label><input id="reading-id" type="number" min="1" value="500001"><button id="lookup" class="primary">Comparar agora ↗</button></div></div>
+    <div class="comparison-grid"><article class="panel"><div class="panel-head"><h3 id="compare-title">Q1 · Busca por ID</h3><span id="equivalence" class="badge">Aguardando consulta</span></div><div id="live-bars"></div><p class="small muted">Tempo da consulta no banco. Uma execução por cenário; para comparar, use as medianas abaixo.</p></article><article class="panel"><p class="eyebrow">RESULTADO DA CONSULTA</p><div id="reading-detail" class="reading-detail">Selecione uma consulta para comparar os cenários.</div></article></div>
   </section>
-  <section id="optimization" aria-labelledby="optimization-title">
-    <div class="section-heading"><div><p class="eyebrow">MESMOS DADOS · NOVA MODELAGEM</p><h2 id="optimization-title">O que muda ao otimizar o Redis?</h2><p id="optimization-status" class="muted">Carregando o estado dos índices…</p></div></div>
-    <div class="scale-grid">
-      <article class="panel"><h3>Histórico em um comando</h3><p>Antes: índice de IDs → 200 hashes. Agora: o sorted set já contém as 200 leituras completas.</p><pre>ZRANGE iot:opt:v1:sensor:501:full
--inf +inf BYSCORE LIMIT 0 200</pre></article>
-      <article class="panel"><h3>Resumo atualizado nas escritas</h3><p>Contagem, somas e alertas ficam agrupados por sensor e dia. O filtro combina os dias completos e consulta os registros das bordas parciais.</p><pre>HGETALL iot:opt:v1:sensor:1:day:1793491200</pre></article>
+  <section id="results">
+    <div class="section-heading"><div><p class="eyebrow">MEDIÇÕES REPRODUZÍVEIS</p><h2>Resultados dos testes</h2><p id="results-description" class="muted">Carregando resultados…</p></div><div class="legend"><span><i class="pg-key"></i> PostgreSQL puro</span><span><i class="redis-key"></i> Redis otimizado</span><span><i class="cache-key"></i> PostgreSQL + Redis</span></div></div>
+    <div class="results-grid">
+      <article class="panel"><h3>Tempo por consulta · 1 cliente</h3><p class="small muted">Mediana (P50). Menor é melhor; o mais rápido de cada linha fica em destaque.</p><div id="results-latency" class="table-scroll"></div></article>
+      <article class="panel"><h3>Vazão com 32 clientes</h3><p class="small muted">Operações por segundo. Maior é melhor.</p><div id="results-concurrency" class="table-scroll"></div></article>
     </div>
-    <article class="panel"><h3>Comparação justa por estratégia · medições reais</h3><p>Mesmos registros, filtros, sete campos no resumo e ordem alternada. Q2 retorna as mesmas 200 leituras; Q3 usa pré-agregação nos dois bancos na comparação otimizada.</p><div id="optimization-results" class="table-scroll"></div><img id="optimization-chart" alt="Comparações por estratégias equivalentes com um e cinco milhões: histórico indexado, resumo original e resumo pré-agregado" hidden style="width:100%;height:auto;margin-top:20px"><p class="small muted">As variantes retornam os mesmos dados. A view PostgreSQL é atualizada antes do experimento; os resumos Redis acompanham o CRUD. O ensaio não contém escritas concorrentes: as duas estruturas estavam atualizadas. Estes tempos medem somente leitura com um cliente; não igualam custo de manutenção ou durabilidade. PostgreSQL pré-agregado venceu Q3 nestas medições.</p></article>
-    <p class="footnote">Use “Estratégia Redis” no laboratório para testar original ou otimizado ao vivo. A visão geral usa automaticamente os índices prontos. As tabelas acima medem a revisão 0d7a74a, anterior ao parser hiredis e à seleção apenas dos IDs; o console mede a versão atual e detalha suas fases. As medições anteriores permanecem nas seções seguintes.</p>
-  </section>
-  <section id="experiment"><div class="section-heading"><div><p class="eyebrow">MEDIÇÕES REPRODUZÍVEIS</p><h2>Desempenho por operação</h2><p id="benchmark-description" class="muted">Carregando resultados do experimento…</p></div><div class="legend"><span><i class="pg-key"></i> PostgreSQL</span><span><i class="redis-key"></i> Redis</span></div></div><article class="panel"><div id="benchmark-chart"></div><p class="small muted">Medianas em milissegundos. Barras com escala própria em cada operação. Veja os valores para comparar operações diferentes.</p></article><p class="footnote" id="dataset-info"></p></section>
-  <section id="scalability">
-    <div class="section-heading"><div><p class="eyebrow">VOLUME E CLIENTES SIMULTÂNEOS</p><h2>1 milhão × 5 milhões de leituras</h2><p id="scale-description" class="muted">Carregando a comparação dos cenários…</p></div></div>
-    <article class="panel performance-visual"><div class="performance-heading"><div><h3>Qual banco foi mais rápido em cada consulta?</h3><p class="muted">Medianas medidas nos testes salvos. Menor tempo é melhor.</p></div><label>Massa do experimento<select id="scale-volume"><option value="1000000">1 milhão de leituras</option><option value="5000000">5 milhões de leituras</option></select></label></div><div id="scale-visual-charts" class="scale-visual-charts"></div><p class="small muted">30 repetições por consulta e banco. Escala linear própria em cada cartão, começando em zero. Consultas diferentes percorrem quantidades diferentes de dados.</p></article>
-    <div class="scale-concepts"><article class="panel"><h3>Carga inicial</h3><p>Tempo para inserir os dados e preparar seus índices.</p></article><article class="panel"><h3>Teste de volume</h3><p>As mesmas consultas com 1 e 5 milhões de leituras armazenadas.</p></article><article class="panel"><h3>Carga concorrente</h3><p>1, 4 e 16 clientes consultando por ID. Mede latência, requisições por segundo e erros.</p></article></div>
-    <div id="scale-results" hidden>
-      <article class="panel scale-panel"><h3>Tempo de carga inicial</h3><p class="small muted">Uma carga por cenário e banco. PostgreSQL inclui VACUUM ANALYZE; Redis cria hashes e índices e usa AOF everysec.</p><div id="scale-loading" class="table-scroll"></div></article>
-      <article class="panel scale-panel"><h3>Consultas com um cliente</h3><p class="small muted">Q1: uma leitura por ID. Q2: primeiras 200 leituras de um sensor. Q3: resumo de todo o volume.</p><div id="scale-queries" class="table-scroll"></div></article>
-      <article class="panel scale-panel"><h3>Teste de carga HTTP por ID</h3><p class="small muted">Inclui HTTP, API e conexão ao banco. Cada cliente aguarda a resposta antes da próxima requisição. Cada resposta é validada.</p><div id="scale-concurrent" class="table-scroll"></div></article>
-      <article class="panel scale-panel"><h3>Planos PostgreSQL e caminhos Redis</h3><p class="small muted">EXPLAIN ANALYZE executa a consulta. O custo estimado não é tempo em milissegundos. No Redis, mostramos os comandos e as estruturas usados pelo código.</p><div id="scale-plans"></div></article>
-      <p class="footnote">Resultados salvos de execuções reais em bancos separados. O dashboard acima continua consultando sua base principal de 1 milhão. Um computador compartilhado, cache aquecido e ensaios curtos: estes testes não determinam a capacidade máxima do sistema.</p>
-    </div>
+    <p class="footnote" id="dataset-info"></p>
   </section>
   <footer>Observatório IoT <span>Projeto 3 · Bancos de Dados NoSQL · 2026</span></footer>
 </main>

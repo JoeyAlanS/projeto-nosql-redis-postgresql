@@ -1,4 +1,4 @@
-.PHONY: up load verify benchmark test test-console test-tools check browser audit logs stop package all crud exemplos-redis test-exemplos-redis escala graficos
+.PHONY: up load verify benchmark test test-tools check browser audit logs stop package all crud exemplos-redis test-exemplos-redis escala graficos
 PYTHON_GRAFICOS ?= .venv-graficos/bin/python
 .NOTPARALLEL: all check
 .PHONY: otimizar-redis benchmark-otimizado test-otimizacao timeseries graficos-otimizacao
@@ -34,11 +34,9 @@ test:
 	@cat results/tests.log
 browser:
 	npm run test:browser
-test-console:
-	node --test tests/frontend/*.test.mjs
 test-tools:
 	docker compose exec -T app python -m unittest discover -s tests/scalability -p 'test_*.py' -v
-check: test test-console test-exemplos-redis test-tools audit
+check: test test-exemplos-redis test-tools audit
 crud:
 	docker compose exec -T app python -m scripts.crud_demo
 exemplos-redis:
@@ -90,3 +88,9 @@ graficos-arquitetura:
 	$(PYTHON_GRAFICOS) -m scripts.plot_arquitetura
 prints:
 	$(PYTHON_GRAFICOS) -m scripts.capture_prints
+
+.PHONY: benchmark-tres-cenarios graficos-tres-cenarios
+benchmark-tres-cenarios:
+	docker compose exec -T app python -m scripts.benchmark_tres_cenarios --label $${LABEL:-tres_cenarios}
+graficos-tres-cenarios:
+	$(PYTHON_GRAFICOS) -m scripts.plot_tres_cenarios

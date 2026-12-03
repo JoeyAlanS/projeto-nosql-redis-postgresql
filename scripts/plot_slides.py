@@ -113,6 +113,8 @@ def latencia(d):
             w = max(6, bar_w * v / top)
             rect(ax, x, y + 28, w, 78, fill=color)
             text(ax, x + w + 16, y + 67, ms(v), 34 if j == best else 30, INK, "bold" if j == best else "normal")
+            if j == best:  # marca lateral: destaca o melhor resultado sem mudar as cores
+                ax.plot([x - 10, x - 10], [y - 30, y + 119], color=INK, lw=pt(4), solid_capstyle="butt")
         ratio = vals[0] / min(vals)
         text(ax, x, 880, f"Melhor: {SCEN[best][1]}", 28, INK, "bold")
         text(ax, x, 925, f"{br(ratio, 1 if ratio < 10 else 0)}× mais rápido que o PostgreSQL puro", 26, MUTED)
@@ -347,42 +349,51 @@ def tint(hex_color, k=0.45):
 
 
 def escala(d5, d1):
+    """1 milhão × 5 milhões: 1M = barra clara listrada, 5M = barra cheia; crescimento em destaque."""
     fig, ax = canvas()
     x = legend(ax, 20, 40, [(n, c) for _, n, c in SCEN])
-    rect(ax, x + 10, 27, 26, 26, fill=tint(INK, 0.6))
-    text(ax, x + 50, 40, "claro = 1 milhão", 28, INK)
-    rect(ax, x + 330, 27, 26, 26, fill=INK)
-    text(ax, x + 370, 40, "escuro = 5 milhões", 28, INK)
+    # Chave das massas: o mesmo padrão usado nas barras (listrado claro × cheio).
+    rect(ax, x + 6, 22, 44, 36, fill=tint(INK, 0.75))
+    ax.add_patch(Rectangle((x + 6, 22), 44, 36, fill=False, hatch="///", edgecolor=MUTED, lw=0, zorder=2))
+    text(ax, x + 62, 40, "1 milhão", 28, INK, "bold")
+    rect(ax, x + 230, 22, 44, 36, fill=INK)
+    text(ax, x + 286, 40, "5 milhões", 28, INK, "bold")
     badge(ax, W - 20, 40, "Menor é melhor", "↓")
     titles = {"Q1": "Q1 · Busca por ID", "Q2": "Q2 · Histórico de 200 leituras", "Q3": "Q3 · Resumo de todas as leituras"}
     col_w, gap = 820, 70
+    lab_w, val_w = 150, 190
     for i, q in enumerate(("Q1", "Q2", "Q3")):
         x = 20 + i * (col_w + gap)
-        text(ax, x, 140, titles[q], 34, weight="bold")
-        ax.plot([x, x + col_w], [178, 178], color=INK, lw=2)
+        text(ax, x, 128, titles[q], 34, weight="bold")
+        ax.plot([x, x + col_w], [166, 166], color=INK, lw=2)
         v1 = [d1["latency"][q][k]["p50_ms"] for k, _, _ in SCEN]
         v5 = [d5["latency"][q][k]["p50_ms"] for k, _, _ in SCEN]
         top = max(v1 + v5)
-        bar_w = col_w - 300
+        bar_w = col_w - lab_w - val_w
         for j, (k, name, color) in enumerate(SCEN):
-            y = 220 + j * 215
-            text(ax, x, y, name, 26, MUTED)
-            for r, (size, v, c) in enumerate((("1M", v1[j], tint(color)), ("5M", v5[j], color))):
-                yy = y + 26 + r * 66
-                text(ax, x, yy + 27, size, 22, FAINT, "bold")
-                w = max(6, bar_w * v / top)
-                rect(ax, x + 56, yy, w, 54, fill=c)
-                label = ms(v)
-                text(ax, x + 56 + w + 14, yy + 27, label, 28, INK)
+            y = 200 + j * 222
+            text(ax, x, y + 6, name, 27, INK, "bold")
             g = v5[j] / v1[j]
             big = g >= 2
-            text(ax, x + col_w, y, f"{br(g, 1)}×", 30 if big else 26, INK if big else MUTED,
-                 "bold" if big else "normal", ha="right")
+            pill = f"{br(g, 1)}× mais lento" if big else f"{br(g, 1)}×"
+            pw = 30 * len(pill) * 0.55 + 36
+            rect(ax, x + col_w - pw, y - 20, pw, 44, fill=INK if big else ROW)
+            text(ax, x + col_w - pw / 2, y + 2, pill, 26 if big else 24, "white" if big else MUTED, "bold", ha="center")
+            for r, (size, v) in enumerate((("1 milhão", v1[j]), ("5 milhões", v5[j]))):
+                yy = y + 36 + r * 76
+                text(ax, x, yy + 31, size, 25, INK if r else MUTED, "bold")
+                w = max(8, bar_w * v / top)
+                if r == 0:
+                    rect(ax, x + lab_w, yy, w, 62, fill=tint(color, 0.6))
+                    ax.add_patch(Rectangle((x + lab_w, yy), w, 62, fill=False, hatch="///", edgecolor=color, lw=0, zorder=2))
+                else:
+                    rect(ax, x + lab_w, yy, w, 62, fill=color)
+                text(ax, x + lab_w + w + 14, yy + 31, ms(v), 31 if r else 28, INK if r else MUTED, "bold" if r else "normal")
         note = {"Q1": "Quase não muda: o índice acha só o ID pedido.",
                 "Q2": "Quase não muda: lê só as 200 leituras do sensor.",
                 "Q3": f"PostgreSQL soma todas as linhas; Redis soma {d1['q3_days']} → {d5['q3_days']} dias prontos."}[q]
-        text(ax, x, 880, note, 24, INK)
-    text(ax, 20, 965, f"Número à direita = quantas vezes o tempo cresceu de 1M para 5M. P50 com 1 cliente; mediana de "
+        text(ax, x, 898, note, 25, INK)
+    text(ax, 20, 965, f"Etiqueta à direita = quantas vezes o tempo cresceu de 1 para 5 milhões. P50 com 1 cliente; mediana de "
          f"{d1['rounds']} rodadas em cada massa; mesmo script e servidor, bases separadas. Cada consulta tem a própria escala.", 22, FAINT)
     save(fig, "escala_1M_5M.png")
 

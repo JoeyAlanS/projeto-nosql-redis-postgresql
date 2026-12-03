@@ -94,6 +94,8 @@ def save(fig, name):
 
 # ------------------------------------------------------------------ latência (1 cliente)
 def latencia(d):
+    """Tempo com 1 cliente: melhor de cada consulta em cor cheia, os demais esmaecidos;
+    etiqueta com quantas vezes cada cenário é mais rápido que o PostgreSQL puro."""
     fig, ax = canvas()
     legend(ax, 20, 40, [(n, c) for _, n, c in SCEN])
     badge(ax, W - 20, 40, "Menor é melhor", "↓")
@@ -101,25 +103,35 @@ def latencia(d):
     for i, q in enumerate(("Q1", "Q2", "Q3")):
         L = d["latency"][q]
         x = 20 + i * (col_w + gap)
-        text(ax, x, 140, QTITLE[q], 34, weight="bold")
-        ax.plot([x, x + col_w], [178, 178], color=INK, lw=2)
+        text(ax, x, 128, QTITLE[q], 34, weight="bold")
+        ax.plot([x, x + col_w], [166, 166], color=INK, lw=2)
         vals = [L[k]["p50_ms"] for k, _, _ in SCEN]
         best = vals.index(min(vals))
         top = max(vals)
         bar_w = col_w - 230
         for j, ((k, name, color), v) in enumerate(zip(SCEN, vals)):
-            y = 230 + j * 205
-            text(ax, x, y, name, 26, MUTED)
-            w = max(6, bar_w * v / top)
-            rect(ax, x, y + 28, w, 78, fill=color)
-            text(ax, x + w + 16, y + 67, ms(v), 34 if j == best else 30, INK, "bold" if j == best else "normal")
-            if j == best:  # marca lateral: destaca o melhor resultado sem mudar as cores
-                ax.plot([x - 10, x - 10], [y - 30, y + 119], color=INK, lw=pt(4), solid_capstyle="butt")
+            y = 206 + j * 214
+            is_best = j == best
+            text(ax, x, y + 6, name, 27, INK if is_best else MUTED, "bold" if is_best else "normal")
+            if j:  # etiqueta: quantas vezes mais rápido que o PostgreSQL puro
+                g = vals[0] / v
+                pill = f"{br(g, 1 if g < 10 else 0)}× mais rápido"
+                pw = 26 * len(pill) * 0.55 + 36
+                rect(ax, x + col_w - pw, y - 16, pw, 42, fill=INK if is_best else ROW)
+                text(ax, x + col_w - pw / 2, y + 5, pill, 25, "white" if is_best else MUTED, "bold", ha="center")
+            else:
+                text(ax, x + col_w, y + 6, "base de comparação", 22, FAINT, ha="right")
+            w = max(8, bar_w * v / top)
+            rect(ax, x, y + 34, w, 96, fill=color if is_best else tint(color, 0.55))
+            text(ax, x + w + 16, y + 82, ms(v), 40 if is_best else 30, INK if is_best else MUTED,
+                 "bold" if is_best else "normal")
+            if is_best:
+                ax.plot([x - 10, x - 10], [y - 22, y + 130], color=INK, lw=pt(5), solid_capstyle="butt")
         ratio = vals[0] / min(vals)
-        text(ax, x, 880, f"Melhor: {SCEN[best][1]}", 28, INK, "bold")
+        text(ax, x, 880, f"Melhor: {SCEN[best][1]}", 30, INK, "bold")
         text(ax, x, 925, f"{br(ratio, 1 if ratio < 10 else 0)}× mais rápido que o PostgreSQL puro", 26, MUTED)
     text(ax, 20, 975, f"Mediana (P50) de {d['reps']} consultas por cenário, 1 cliente, mediana de {d['rounds']} rodadas. "
-         "Cada consulta tem a própria escala.", 22, FAINT)
+         "Cor cheia = melhor da consulta. Cada consulta tem a própria escala.", 22, FAINT)
     save(fig, "latencia_barras.png")
 
 

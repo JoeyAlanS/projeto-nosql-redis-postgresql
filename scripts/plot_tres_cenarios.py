@@ -215,8 +215,8 @@ def concorrencia(d):
 def node(ax, x, y, w, h, title, sub=None, fill="white", edge=LINE, color=INK, lw=2.5, size=30):
     rect(ax, x, y, w, h, fill=fill, edge=edge, lw=lw, z=2)
     if sub:
-        text(ax, x + w / 2, y + h / 2 - 20, title, size, color, "bold", ha="center")
-        text(ax, x + w / 2, y + h / 2 + 22, sub, size - 6, MUTED if fill == "white" else color, ha="center")
+        text(ax, x + w / 2, y + h / 2 - size * 0.68, title, size, color, "bold", ha="center")
+        text(ax, x + w / 2, y + h / 2 + size * 0.78, sub, size - 6, MUTED if fill == "white" else color, ha="center")
     else:
         text(ax, x + w / 2, y + h / 2, title, size, color, "bold", ha="center")
 
@@ -376,30 +376,27 @@ def caminhos_leitura(d):
 
 # ------------------------------------------------------------------ Axis Bank
 def axis_fluxo():
-    W, H = 2100, 1000
+    W, H = 1800, 720
     fig, ax = canvas(W, H)
-    text(ax, 10, 40, "ANTES", 28, MUTED, "bold")
-    node(ax, 10, 80, 420, 150, "Aplicativo", "pede dados da conta", size=32)
-    node(ax, 640, 80, 760, 150, "Tabelas do sistema bancário", "banco relacional tradicional", edge=PG, lw=3, size=32)
-    arrow(ax, (430, 155), (640, 155))
-    rect(ax, 1520, 80, 570, 150, fill=ROW, edge=ROW, lw=0)
-    text(ax, 1545, 125, "170 ms de espera", 34, INK, "bold")
-    text(ax, 1545, 180, "mudanças da agência não apareciam", 26, MUTED)
-    ax.plot([10, W - 10], [300, 300], color=GRID, lw=2)
-    text(ax, 10, 350, "DEPOIS", 28, CA, "bold")
-    node(ax, 10, 390, 560, 150, "Tabelas do sistema bancário", "replicadas para um banco local", edge=PG, lw=3, size=30)
-    node(ax, 720, 390, 640, 150, "Redis Data Integration", "captura e filtra cada mudança", edge=CA, lw=3, size=30)
-    node(ax, 1510, 390, 580, 150, "Redis (hashes)", "9 tabelas prontas para leitura", fill=RD, edge=RD, color="white", size=32)
-    arrow(ax, (570, 465), (720, 465))
-    arrow(ax, (1360, 465), (1510, 465))
-    node(ax, 1510, 640, 580, 150, "Aplicativo", "lê do Redis", size=32)
-    arrow(ax, (1800, 540), (1800, 640))
-    rect(ax, 10, 640, 1350, 150, fill=ROW, edge=ROW, lw=0)
-    text(ax, 40, 690, "40 ms de espera: 76% menos", 38, CA, "bold")
-    text(ax, 40, 745, "4,25× mais rápido que consultar as tabelas do sistema bancário", 26, INK)
-    text(ax, 10, 860, "Mesma ideia do cenário PostgreSQL + Redis: a fonte continua no banco relacional", 26, INK)
-    text(ax, 10, 905, "e o Redis guarda uma cópia pronta para leitura. No Axis a cópia é atualizada a cada mudança;", 26, INK)
-    text(ax, 10, 950, "no projeto ela é criada na primeira consulta e invalidada na escrita.", 26, INK)
+    text(ax, 4, 30, "ANTES", 30, MUTED, "bold")
+    node(ax, 4, 60, 360, 150, "Aplicativo", "pede dados da conta", size=38)
+    node(ax, 470, 60, 700, 150, "Sistema bancário", "tabelas relacionais", edge=PG, lw=3.5, size=38)
+    arrow(ax, (364, 135), (470, 135), lw=4)
+    rect(ax, 1240, 60, 556, 150, fill=ROW, edge=ROW, lw=0)
+    text(ax, 1268, 112, "170 ms de espera", 40, INK, "bold")
+    text(ax, 1268, 168, "mudanças da agência não apareciam", 26, MUTED)
+    ax.plot([4, W - 4], [262, 262], color=GRID, lw=2)
+    text(ax, 4, 300, "DEPOIS", 30, CA, "bold")
+    node(ax, 4, 330, 440, 150, "Sistema bancário", "réplica relacional local", edge=PG, lw=3.5, size=36)
+    node(ax, 540, 330, 560, 150, "Redis Data Integration", "captura e filtra cada mudança", edge=CA, lw=3.5, size=36)
+    node(ax, 1196, 330, 600, 150, "Redis (hashes)", "9 tabelas prontas para leitura", fill=RD, edge=RD, color="white", size=38)
+    arrow(ax, (444, 405), (540, 405), lw=4)
+    arrow(ax, (1100, 405), (1196, 405), lw=4)
+    node(ax, 1196, 560, 600, 150, "Aplicativo", "lê do Redis", size=38)
+    arrow(ax, (1496, 480), (1496, 560), lw=4)
+    rect(ax, 4, 560, 1096, 150, fill=ROW, edge=ROW, lw=0)
+    text(ax, 34, 612, "40 ms de espera: 76% menos", 44, CA, "bold")
+    text(ax, 34, 670, "4,25× mais rápido que consultar o sistema bancário", 28, INK)
     save(fig, "axis_fluxo.png")
 
 
